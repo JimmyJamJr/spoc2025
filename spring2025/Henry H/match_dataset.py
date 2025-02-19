@@ -47,10 +47,10 @@ def convert_mm_to_inches(mm):
 
 # Define columns that need conversion (using new titles)
 unit_conversion = {
-    "wind_speed_10m (km/h)": convert_kmh_to_knots,
-    "wind_speed_80m (km/h)": convert_kmh_to_knots,
-    "wind_speed_120m (km/h)": convert_kmh_to_knots,
-    "wind_speed_180m (km/h)": convert_kmh_to_knots,
+    "Wind Speed 10m (Knots)": convert_kmh_to_knots,
+    "Wind Speed 80m (Knots)": convert_kmh_to_knots,
+    "Wind Speed 120m (Knots)": convert_kmh_to_knots,
+    "Wind Speed 180m (Knots)": convert_kmh_to_knots,
     "wind_gust_10m (km/h)": convert_kmh_to_knots,
     "cloud_cover (%)": convert_percentage_to_oktas,
     "cloud_cover_low (%)": convert_percentage_to_oktas,
@@ -96,7 +96,7 @@ def modify_csv_and_convert(input_file, output_file):
 import os
 
 script_dir = os.path.dirname(os.path.abspath(__file__))  # Get script directory
-file_path = os.path.join(script_dir, "unmatched_dataset_plesetsk_cosmodrome.csv")
+file_path = os.path.join(script_dir, "unmatched_historical_forecast_cape_canaveral_may2020.csv")
 
-modify_csv_and_convert(file_path, "matched_dataset_plesetsk_cosmodrome.csv")
+modify_csv_and_convert(file_path, "matched_historical_forecast_cape_canaveral_may2020.csv")
 
