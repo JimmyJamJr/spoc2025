@@ -75,4 +75,7 @@ hourly_data["wind_direction_10m"] = hourly_wind_direction_10m
 hourly_data["wind_gusts_10m"] = hourly_wind_gusts_10m
 
 hourly_dataframe = pd.DataFrame(data = hourly_data)
-print(hourly_dataframe)
+csv_filename = "cape_canaveral_2002-2024.csv"
+hourly_dataframe.to_csv(csv_filename, index=False, encoding="utf-8")
+
+print(f"CSV file saved as: {csv_filename}")
