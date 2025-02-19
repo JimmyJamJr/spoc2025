@@ -77,7 +77,25 @@ hourly_data["wind_direction_10m"] = hourly_wind_direction_10m
 hourly_data["wind_gusts_10m"] = hourly_wind_gusts_10m
 
 hourly_dataframe = pd.DataFrame(data = hourly_data)
-csv_filename = "hf_cape_canaveral_2016plus.csv"
+csv_filename = "hf_cape_canaveral_2018plus.csv"
+hourly_dataframe.to_csv(csv_filename, index=False, encoding="utf-8")
+
+# Convert 'date' column to datetime type if not already
+hourly_dataframe["date"] = pd.to_datetime(hourly_dataframe["date"])
+
+# Create separate 'date' and 'time' columns
+hourly_dataframe["date_only"] = hourly_dataframe["date"].dt.date
+hourly_dataframe["time_only"] = hourly_dataframe["date"].dt.time
+
+# Drop the original 'date' column
+hourly_dataframe = hourly_dataframe.drop(columns=["date"])
+
+# Reorder columns to have date and time at the beginning
+cols = ["date_only", "time_only"] + [col for col in hourly_dataframe.columns if col not in ["date_only", "time_only"]]
+hourly_dataframe = hourly_dataframe[cols]
+
+# Save the updated DataFrame
+csv_filename = "hf_cape_canaveral_2018plus.csv"
 hourly_dataframe.to_csv(csv_filename, index=False, encoding="utf-8")
 
 print(f"CSV file saved as: {csv_filename}")
