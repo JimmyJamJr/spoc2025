@@ -15,7 +15,7 @@ url = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 params = {
 	"latitude": 34.737,
 	"longitude": -120.584,
-	"start_date": "2016-01-01",
+	"start_date": "2018-01-01",
 	"end_date": "2024-12-31",
 	"hourly": ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "precipitation", "rain", "showers", "snowfall", "snow_depth", "weather_code", "pressure_msl", "surface_pressure", "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m"],
 	"timezone": "GMT"
@@ -77,7 +77,7 @@ hourly_data["wind_direction_10m"] = hourly_wind_direction_10m
 hourly_data["wind_gusts_10m"] = hourly_wind_gusts_10m
 
 hourly_dataframe = pd.DataFrame(data = hourly_data)
-csv_filename = "vandenburg_2016plus.csv"
+csv_filename = "hf_vandenburg_2018plus.csv"
 hourly_dataframe.to_csv(csv_filename, index=False, encoding="utf-8")
 
 print(f"CSV file saved as: {csv_filename}")

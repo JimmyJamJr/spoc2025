@@ -1,8 +1,8 @@
 import pandas as pd
 
 # Define file names
-dates_file = "ER_data.csv"  # File containing the valid dates
-data_file = "cape_canaveral_2002-2024.csv"    # File containing the dataset to filter
+dates_file = "/Users/assception/Desktop/SPACEFORCE RESEARCH/spoc2025/spring2025/Data Team/Separate Data Sets Code/ER_data.csv"  # File containing the valid dates
+data_file = "/Users/assception/Desktop/SPACEFORCE RESEARCH/spoc2025/spring2025/Data Team/cape_canaveral_2002-2024.csv"    # File containing the dataset to filter
 output_file = "training_cape_canaveral.csv"  # Output file after filtering
 
 # Read the dates file
