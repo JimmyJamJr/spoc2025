@@ -13,8 +13,8 @@ openmeteo = openmeteo_requests.Client(session = retry_session)
 # The order of variables in hourly or daily is important to assign them correctly below
 url = "https://archive-api.open-meteo.com/v1/archive"
 params = {
-	"latitude": 28.468,
-	"longitude": -80.567,
+	"latitude": 34.737,
+	"longitude": -120.584,
 	"start_date": "2002-01-01",
 	"end_date": "2024-12-31",
 	"hourly": ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "precipitation", "rain", "snowfall", "snow_depth", "weather_code", "pressure_msl", "surface_pressure", "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m"],
@@ -75,7 +75,7 @@ hourly_data["wind_direction_10m"] = hourly_wind_direction_10m
 hourly_data["wind_gusts_10m"] = hourly_wind_gusts_10m
 
 hourly_dataframe = pd.DataFrame(data = hourly_data)
-csv_filename = "cape_canaveral_2002-2024.csv"
+csv_filename = "vandenburg_2002-2024.csv"
 hourly_dataframe.to_csv(csv_filename, index=False, encoding="utf-8")
 
 print(f"CSV file saved as: {csv_filename}")
