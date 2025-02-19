@@ -9,14 +9,10 @@ output_file = "training_cape_canaveral.csv"  # Output file after filtering
 dates_df = pd.read_csv(dates_file, parse_dates=["Date"])  # Ensure "date" column is in datetime format
 
 # Read the data file
-data_df = pd.read_csv(data_file, parse_dates=["date"])  # Ensure "date" column is in datetime format
-
-# Split the "date" column into separate "date" and "time" columns
-data_df["time"] = data_df["date"].dt.time  # Extract time
-data_df["date"] = data_df["date"].dt.date  # Extract date
+data_df = pd.read_csv(data_file, parse_dates=["date_only"])  # Ensure "date" column is in datetime format
 
 # Filter data file to include only rows where the "date" column matches the dates in dates_df
-filtered_df = data_df[data_df["date"].isin(dates_df["date"])]
+filtered_df = data_df[data_df["date_only"].isin(dates_df["Date"])]
 
 # Save the filtered data to a new CSV file
 filtered_df.to_csv(output_file, index=False, encoding="utf-8")
