@@ -17,7 +17,7 @@ params = {
 	"longitude": -120.584,
 	"start_date": "1988-09-01",
 	"end_date": "2024-12-31",
-	"hourly": ["temperature_2m", "relative_humidity_2m", "precipitation", "rain", "snowfall", "snow_depth", "weather_code", "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "wind_speed_10m", "wind_speed_100m", "wind_direction_10m", "wind_direction_100m", "wind_gusts_10m"],
+	"hourly": ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "apparent_temperature", "precipitation", "rain", "snowfall", "snow_depth", "weather_code", "pressure_msl", "surface_pressure", "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "et0_fao_evapotranspiration", "vapour_pressure_deficit", "wind_speed_10m", "wind_speed_100m", "wind_direction_10m", "wind_direction_100m", "wind_gusts_10m", "soil_temperature_0_to_7cm", "soil_temperature_7_to_28cm", "soil_temperature_28_to_100cm", "soil_temperature_100_to_255cm", "soil_moisture_0_to_7cm", "soil_moisture_7_to_28cm", "soil_moisture_28_to_100cm", "soil_moisture_100_to_255cm", "boundary_layer_height", "wet_bulb_temperature_2m", "total_column_integrated_water_vapour", "sunshine_duration", "albedo", "snow_depth_water_equivalent", "shortwave_radiation", "direct_radiation", "diffuse_radiation", "direct_normal_irradiance", "global_tilted_irradiance", "terrestrial_radiation", "shortwave_radiation_instant", "direct_radiation_instant", "diffuse_radiation_instant", "direct_normal_irradiance_instant", "global_tilted_irradiance_instant", "terrestrial_radiation_instant"],
 	"timezone": "GMT"
 }
 responses = openmeteo.weather_api(url, params=params)
@@ -73,7 +73,7 @@ hourly_data["wind_direction_100m"] = hourly_wind_direction_100m
 hourly_data["wind_gusts_10m"] = hourly_wind_gusts_10m
 
 hourly_dataframe = pd.DataFrame(data = hourly_data)
-csv_filename = "vandenburg_1988-2024.csv"
+csv_filename = "allparams_vandenburg_1988-2024.csv"
 hourly_dataframe.to_csv(csv_filename, index=False, encoding="utf-8")
 
 # Convert 'date' column to datetime type if not already
@@ -91,7 +91,7 @@ cols = ["date_only", "time_only"] + [col for col in hourly_dataframe.columns if 
 hourly_dataframe = hourly_dataframe[cols]
 
 # Save the updated DataFrame
-csv_filename = "vandenburg_1988-2024.csv"
+csv_filename = "allparams_vandenburg_1988-2024.csv"
 hourly_dataframe.to_csv(csv_filename, index=False, encoding="utf-8")
 
 print(f"CSV file saved as: {csv_filename}")
