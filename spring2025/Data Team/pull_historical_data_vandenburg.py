@@ -15,9 +15,9 @@ url = "https://archive-api.open-meteo.com/v1/archive"
 params = {
 	"latitude": 34.737,
 	"longitude": -120.584,
-	"start_date": "2002-01-01",
+	"start_date": "1988-09-01",
 	"end_date": "2024-12-31",
-	"hourly": ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "precipitation", "rain", "snowfall", "snow_depth", "weather_code", "pressure_msl", "surface_pressure", "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m"],
+	"hourly": ["temperature_2m", "relative_humidity_2m", "precipitation", "rain", "snowfall", "snow_depth", "weather_code", "cloud_cover", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "wind_speed_10m", "wind_speed_100m", "wind_direction_10m", "wind_direction_100m", "wind_gusts_10m"],
 	"timezone": "GMT"
 }
 responses = openmeteo.weather_api(url, params=params)
@@ -33,21 +33,20 @@ print(f"Timezone difference to GMT+0 {response.UtcOffsetSeconds()} s")
 hourly = response.Hourly()
 hourly_temperature_2m = hourly.Variables(0).ValuesAsNumpy()
 hourly_relative_humidity_2m = hourly.Variables(1).ValuesAsNumpy()
-hourly_dew_point_2m = hourly.Variables(2).ValuesAsNumpy()
-hourly_precipitation = hourly.Variables(3).ValuesAsNumpy()
-hourly_rain = hourly.Variables(4).ValuesAsNumpy()
-hourly_snowfall = hourly.Variables(5).ValuesAsNumpy()
-hourly_snow_depth = hourly.Variables(6).ValuesAsNumpy()
-hourly_weather_code = hourly.Variables(7).ValuesAsNumpy()
-hourly_pressure_msl = hourly.Variables(8).ValuesAsNumpy()
-hourly_surface_pressure = hourly.Variables(9).ValuesAsNumpy()
-hourly_cloud_cover = hourly.Variables(10).ValuesAsNumpy()
-hourly_cloud_cover_low = hourly.Variables(11).ValuesAsNumpy()
-hourly_cloud_cover_mid = hourly.Variables(12).ValuesAsNumpy()
-hourly_cloud_cover_high = hourly.Variables(13).ValuesAsNumpy()
-hourly_wind_speed_10m = hourly.Variables(14).ValuesAsNumpy()
-hourly_wind_direction_10m = hourly.Variables(15).ValuesAsNumpy()
-hourly_wind_gusts_10m = hourly.Variables(16).ValuesAsNumpy()
+hourly_precipitation = hourly.Variables(2).ValuesAsNumpy()
+hourly_rain = hourly.Variables(3).ValuesAsNumpy()
+hourly_snowfall = hourly.Variables(4).ValuesAsNumpy()
+hourly_snow_depth = hourly.Variables(5).ValuesAsNumpy()
+hourly_weather_code = hourly.Variables(6).ValuesAsNumpy()
+hourly_cloud_cover = hourly.Variables(7).ValuesAsNumpy()
+hourly_cloud_cover_low = hourly.Variables(8).ValuesAsNumpy()
+hourly_cloud_cover_mid = hourly.Variables(9).ValuesAsNumpy()
+hourly_cloud_cover_high = hourly.Variables(10).ValuesAsNumpy()
+hourly_wind_speed_10m = hourly.Variables(11).ValuesAsNumpy()
+hourly_wind_speed_100m = hourly.Variables(12).ValuesAsNumpy()
+hourly_wind_direction_10m = hourly.Variables(13).ValuesAsNumpy()
+hourly_wind_direction_100m = hourly.Variables(14).ValuesAsNumpy()
+hourly_wind_gusts_10m = hourly.Variables(15).ValuesAsNumpy()
 
 hourly_data = {"date": pd.date_range(
 	start = pd.to_datetime(hourly.Time(), unit = "s", utc = True),
@@ -58,24 +57,23 @@ hourly_data = {"date": pd.date_range(
 
 hourly_data["temperature_2m"] = hourly_temperature_2m
 hourly_data["relative_humidity_2m"] = hourly_relative_humidity_2m
-hourly_data["dew_point_2m"] = hourly_dew_point_2m
 hourly_data["precipitation"] = hourly_precipitation
 hourly_data["rain"] = hourly_rain
 hourly_data["snowfall"] = hourly_snowfall
 hourly_data["snow_depth"] = hourly_snow_depth
 hourly_data["weather_code"] = hourly_weather_code
-hourly_data["pressure_msl"] = hourly_pressure_msl
-hourly_data["surface_pressure"] = hourly_surface_pressure
 hourly_data["cloud_cover"] = hourly_cloud_cover
 hourly_data["cloud_cover_low"] = hourly_cloud_cover_low
 hourly_data["cloud_cover_mid"] = hourly_cloud_cover_mid
 hourly_data["cloud_cover_high"] = hourly_cloud_cover_high
 hourly_data["wind_speed_10m"] = hourly_wind_speed_10m
+hourly_data["wind_speed_100m"] = hourly_wind_speed_100m
 hourly_data["wind_direction_10m"] = hourly_wind_direction_10m
+hourly_data["wind_direction_100m"] = hourly_wind_direction_100m
 hourly_data["wind_gusts_10m"] = hourly_wind_gusts_10m
 
 hourly_dataframe = pd.DataFrame(data = hourly_data)
-csv_filename = "vandenburg_2002-2024.csv"
+csv_filename = "vandenburg_1988-2024.csv"
 hourly_dataframe.to_csv(csv_filename, index=False, encoding="utf-8")
 
 # Convert 'date' column to datetime type if not already
@@ -93,7 +91,7 @@ cols = ["date_only", "time_only"] + [col for col in hourly_dataframe.columns if 
 hourly_dataframe = hourly_dataframe[cols]
 
 # Save the updated DataFrame
-csv_filename = "vandenburg_2002-2024.csv"
+csv_filename = "vandenburg_1988-2024.csv"
 hourly_dataframe.to_csv(csv_filename, index=False, encoding="utf-8")
 
 print(f"CSV file saved as: {csv_filename}")
