@@ -1,0 +1,89 @@
+import pandas as pd
+
+def calculate_launch_probability(row, column_mapping, weights, safe_limits):
+    """Calculates launch probability using weighted weather conditions."""
+    score = 1.0  # Start at 100% probability
+    
+    for var, weight in weights.items():
+        col_name = column_mapping.get(var)
+        if col_name and col_name in row:
+            value = row[col_name]
+            
+            if pd.isnull(value):  # Ignore missing values
+                continue
+            
+            try:
+                value = float(value)
+            except ValueError:
+                continue  # Skip if conversion fails
+            
+            limit = safe_limits[var]
+            if isinstance(limit, tuple):  # Range-based limits
+                if not (limit[0] <= value <= limit[1]):
+                    score -= weight
+            else:
+                if value > limit:  # Unsafe condition
+                    score -= weight
+    
+    return max(0, min(score, 1)) * 100  # Ensure score is between 0-100%
+
+# Load CSV file
+def add_launch_probability(file_path):
+    df = pd.read_csv(file_path)
+    
+    # Define weights for weather variables
+    weights = {
+        "Wind Speed": 0.15,
+        "Wind Gust Speed": 0.15,
+        "Thunderstorm": 0.40,
+        "Cloud Ceiling": 0.10,
+        "Temperature": 0.05,
+        "Precipitation": 0.20,
+    }
+    
+    # Define acceptable safety limits
+    safe_limits = {
+        "Wind Speed": 30,
+        "Wind Gust Speed": 35,
+        "Thunderstorm": 0,  # No thunderstorms allowed
+        "Cloud Ceiling": 4500,
+        "Temperature": (0, 40),
+        "Precipitation": 0.1,
+    }
+    
+    # Map dataset column names dynamically
+    def find_column_name(possible_names):
+        for name in possible_names:
+            for col in df.columns:
+                if name.lower() in col.lower():
+                    return col
+        return None
+    
+    column_mapping = {
+        "Wind Speed": find_column_name(["Wind Speed", "Wind Velocity"]),
+        "Wind Gust Speed": find_column_name(["Wind Gust", "Max Wind Gust"]),
+        "Thunderstorm": find_column_name(["Thunderstorm", "Storms"]),
+        "Cloud Ceiling": find_column_name(["Cloud Ceiling", "Ceiling Height"]),
+        "Temperature": find_column_name(["Temperature", "Air Temp"]),
+        "Precipitation": find_column_name(["Precipitation", "Rainfall", "Precip"]),
+    }
+    
+    # Ensure all necessary columns are found
+    missing_columns = [key for key, value in column_mapping.items() if value is None]
+    if missing_columns:
+        print(f"Warning: Missing columns in dataset: {missing_columns}. Some calculations may be affected.")
+    
+    # Convert relevant columns to numeric
+    for key, col_name in column_mapping.items():
+        if col_name:
+            df[col_name] = pd.to_numeric(df[col_name], errors="coerce")
+    
+    df['Launch probability'] = df.apply(lambda row: calculate_launch_probability(row, column_mapping, weights, safe_limits), axis=1)
+    
+    # Save updated CSV
+    output_path = file_path.replace(".csv", "_with_probability.csv")
+    df.to_csv(output_path, index=False)
+    print(f"Updated file saved as: {output_path}")
+
+# Example usage
+# add_launch_probability("jacob_test_set2.csv")
