@@ -1,8 +1,8 @@
 import pandas as pd
 
 def calculate_launch_probability(row, column_mapping, weights, safe_limits):
-    """Calculates launch probability using weighted weather conditions."""
-    score = 1.0  # Start at 100% probability
+    """Calculates launch probability starting from 50% and adjusting based on conditions."""
+    score = 50.0  # Start at 50% probability
     
     for var, weight in weights.items():
         col_name = column_mapping.get(var)
@@ -18,14 +18,23 @@ def calculate_launch_probability(row, column_mapping, weights, safe_limits):
                 continue  # Skip if conversion fails
             
             limit = safe_limits[var]
-            if isinstance(limit, tuple):  # Range-based limits
-                if not (limit[0] <= value <= limit[1]):
-                    score -= weight
-            else:
-                if value > limit:  # Unsafe condition
-                    score -= weight
+            
+            # If it's a critical condition (e.g., thunderstorm), set probability to 0 immediately
+            if var == "Thunderstorm" and value > 0:
+                return 0
+            
+            if isinstance(limit, tuple):  # Range-based limits (e.g., temperature)
+                if limit[0] <= value <= limit[1]:
+                    score += weight * 50  # Increase score if within safe range
+                else:
+                    score -= weight * 50  # Decrease score if outside safe range
+            else:  # Single value limits (e.g., wind speed, precipitation)
+                if value <= limit:  # Safe condition
+                    score += weight * 50  # Increase score
+                else:
+                    score -= weight * 50  # Decrease score
     
-    return max(0, min(score, 1)) * 100  # Ensure score is between 0-100%
+    return max(0, min(score, 100))  # Ensure score is between 0-100%
 
 # Load CSV file
 def add_launch_probability(file_path):
@@ -33,12 +42,12 @@ def add_launch_probability(file_path):
     
     # Define weights for weather variables
     weights = {
-        "Wind Speed": 0.15,
-        "Wind Gust Speed": 0.15,
-        "Thunderstorm": 0.40,
-        "Cloud Ceiling": 0.10,
-        "Temperature": 0.05,
-        "Precipitation": 0.20,
+        "Wind Speed": 0.25,
+        "Wind Gust Speed": 0.20,
+        "Thunderstorm": 1.00,  # Critical condition
+        "Cloud Ceiling": 0.15,
+        "Temperature": 0.10,
+        "Precipitation": 0.30,
     }
     
     # Define acceptable safety limits
