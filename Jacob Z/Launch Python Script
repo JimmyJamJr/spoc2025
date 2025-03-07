@@ -19,8 +19,8 @@ def calculate_launch_probability(row, column_mapping, weights, safe_limits):
             
             limit = safe_limits[var]
             
-            # If it's a critical condition (e.g., thunderstorm), set probability to 0 immediately
-            if var == "Thunderstorm" and value > 0:
+            # If it's a critical condition (e.g., thunderstorm-like conditions), set probability to 0 immediately
+            if var == "Thunderstorm-Like Conditions" and value > 0:
                 return 0
             
             if isinstance(limit, tuple):  # Range-based limits (e.g., temperature)
@@ -36,28 +36,28 @@ def calculate_launch_probability(row, column_mapping, weights, safe_limits):
     
     return max(0, min(score, 100))  # Ensure score is between 0-100%
 
-# Load CSV file
-def add_launch_probability(file_path):
-    df = pd.read_csv(file_path)
+# Function to integrate launch probability calculation within dataset processing
+def integrate_launch_probability(df):
+    """Adds a 'Launch probability' column to the existing DataFrame."""
     
-    # Define weights for weather variables
+    # Define weights for weather variables (increased by 25% where applicable)
     weights = {
-        "Wind Speed": 0.25,
-        "Wind Gust Speed": 0.20,
-        "Thunderstorm": 1.00,  # Critical condition
-        "Cloud Ceiling": 0.15,
-        "Temperature": 0.10,
-        "Precipitation": 0.30,
+        "Wind Speed (All Heights)": 0.3125,
+        "Wind Gust Speed": 0.25,
+        "Thunderstorm-Like Conditions": 1.00,  # Critical condition
+        "Cloud Ceiling": 0.1875,
+        "Temperature": 0.125,
+        "Precipitation (Including Ground Moisture)": 0.375,
     }
     
     # Define acceptable safety limits
     safe_limits = {
-        "Wind Speed": 30,
+        "Wind Speed (All Heights)": 30,
         "Wind Gust Speed": 35,
-        "Thunderstorm": 0,  # No thunderstorms allowed
+        "Thunderstorm-Like Conditions": 0,  # No thunderstorms allowed
         "Cloud Ceiling": 4500,
         "Temperature": (0, 40),
-        "Precipitation": 0.1,
+        "Precipitation (Including Ground Moisture)": 0.1,
     }
     
     # Map dataset column names dynamically
@@ -69,12 +69,12 @@ def add_launch_probability(file_path):
         return None
     
     column_mapping = {
-        "Wind Speed": find_column_name(["Wind Speed", "Wind Velocity"]),
+        "Wind Speed (All Heights)": find_column_name(["Wind Speed 10m", "Wind Speed 100m", "Wind Speed 80m", "Wind Speed 120m", "Wind Speed 180m"]),
         "Wind Gust Speed": find_column_name(["Wind Gust", "Max Wind Gust"]),
-        "Thunderstorm": find_column_name(["Thunderstorm", "Storms"]),
+        "Thunderstorm-Like Conditions": find_column_name(["Weather Code", "Storms", "Severe Weather"]),
         "Cloud Ceiling": find_column_name(["Cloud Ceiling", "Ceiling Height"]),
         "Temperature": find_column_name(["Temperature", "Air Temp"]),
-        "Precipitation": find_column_name(["Precipitation", "Rainfall", "Precip"]),
+        "Precipitation (Including Ground Moisture)": find_column_name(["Precipitation", "Rainfall", "Precip", "Soil Moisture 0-7cm", "Soil Moisture 7-28cm"]),
     }
     
     # Ensure all necessary columns are found
@@ -89,10 +89,9 @@ def add_launch_probability(file_path):
     
     df['Launch probability'] = df.apply(lambda row: calculate_launch_probability(row, column_mapping, weights, safe_limits), axis=1)
     
-    # Save updated CSV
-    output_path = file_path.replace(".csv", "_with_probability.csv")
-    df.to_csv(output_path, index=False)
-    print(f"Updated file saved as: {output_path}")
+    return df
 
-# Example usage
-# add_launch_probability("jacob_test_set2.csv")
+# Example usage within Jupyter Notebook
+# df = pd.read_csv("your_dataset.csv")  # Load dataset
+# df = integrate_launch_probability(df)  # Apply launch probability calculations
+# df.to_csv("updated_dataset.csv", index=False)  # Save updated dataset
