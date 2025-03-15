@@ -27,6 +27,15 @@ from lightgbm import LGBMClassifier
 # CatBoost
 from catboost import CatBoostClassifier
 
+# SKLearn Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder, FunctionTransformer
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+
+#ctgan
+from sdv.metadata import Metadata
+from sdv.single_table import CTGANSynthesizer
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Train and evaluate machine learning models")
@@ -40,7 +49,7 @@ def parse_args():
                         help="Choose which model to run (xgboost, lightgbm, catboost)")
 
     # Use ct_gan?
-    parser.add_argument("--CTGAN", type=str, required=True, help="T/F add synthetic data into the train set?")
+    parser.add_argument("--ctgan", type=bool, required=True, help="T/F add synthetic data into the train set?")
 
     #Use Smote or ADA
     return parser.parse_args()
@@ -50,34 +59,49 @@ def read_train_test_data(train_path, test_path):
     df_train = pd.read_csv(train_path)
     df_test = pd.read_csv(test_path)
     print(f"Reading training data from {train_path} and testing data from {test_path}")
-    return df_train, df_test
 
-
-def preprocess_data(df_train, df_test):
+    # drop the rows where result_num is missing
     df_train.dropna(subset=["result_num"], inplace=True)
     df_test.dropna(subset=["result_num"], inplace=True)
 
+    # Use 50% of the test set
+    df_test = df_test.iloc[:int(0.4 * len(df_test))]
+    # Drop rows from the train set that also appear in the test set
+    df_train = df_train[~df_train['scheduledT0'].isin(df_test['scheduledT0'])]
+
+    # Set up the X and y dataframes
     y_train = df_train["result_num"]
     y_test = df_test["result_num"]
-    X_train = df_train.iloc[:, 21:-1]
-    X_test = df_test.iloc[:, 21:-1]
+    X_train = df_train.iloc[:, 21:]
+    X_test = df_test.iloc[:, 21:]
 
+    # Only use the attributes that appear in both the train and test sets
     X_train = X_train[X_train.columns.intersection(X_test.columns)]
 
-    # Detect categorical and numerical columns
+    # Detect whether there are identical rows between the train and test sets
+    common_rows = pd.merge(X_train, X_test)
+    if not common_rows.empty:
+        print(f"WARNING: {len(common_rows)} identical rows between train and test data")
+
+    return X_train, X_test, y_train, y_test
+
+def preprocess_data(X_train, X_test, y_train, y_test):
+    # Detect categorical columns and numerical columns
     cat_cols = X_train.select_dtypes(include=['object', 'category', 'bool', 'string']).columns.tolist()
     num_cols = X_train.select_dtypes(include=['number']).columns.tolist()
 
-    # Special cases for specific columns
-    if "weather_code" in num_cols:
-        cat_cols.append("weather_code")
-        num_cols.remove("weather_code")
+    # Weather code should be in categorical columns
+    cat_cols.append("weather_code")
+    num_cols.remove("weather_code")
 
-    if "wind_direction_10m" in num_cols:
-        num_cols.remove("wind_direction_10m")
-        angle_cols = ["wind_direction_10m"]
-    else:
-        angle_cols = []
+    # Wind direction needs to be treated separately as an angle
+    angle_cols = ["wind_direction_10m", "wind_direction_100m", "WIND_DIR_0K_to_5K", "WIND_DIR_5K_to_10K",
+                  "WIND_DIR_10K_to_15K", "WIND_DIR_15K_to_20K", "WIND_DIR_20K_to_25K", "WIND_DIR_25K_to_30K",
+                  "WIND_DIR_30K_to_35K"]
+    angle_cols = [col for col in angle_cols if col in X_train.columns]
+
+    for col in angle_cols:
+        num_cols.remove(col)
 
     print("Categorical columns:", cat_cols)
     print("Numeric columns:", num_cols)
@@ -85,41 +109,49 @@ def preprocess_data(df_train, df_test):
 
     # Function to convert wind direction in degrees to sine and cosine components.
     def angle_transform(X):
+        # X is assumed to be a 2D numpy array with shape (n_samples, 1)
         radians = np.deg2rad(X.astype(float))
-        return np.hstack([np.sin(radians), np.cos(radians)])
+        sin_component = np.sin(radians)
+        cos_component = np.cos(radians)
+        # Concatenate the sine and cosine features along the second axis.
+        return np.hstack([sin_component, cos_component])
 
-    from sklearn.impute import SimpleImputer
-    from sklearn.preprocessing import FunctionTransformer
-    from sklearn.compose import ColumnTransformer
-    from sklearn.pipeline import Pipeline
+    angle_transformer = FunctionTransformer(angle_transform)
 
-    numeric_pipeline = Pipeline([
+    # Define numeric and categorical columns (assuming num_cols and cat_cols are defined)
+    # For numeric features, we use median imputation.
+    numeric_pipeline = Pipeline(steps=[
         ('imputer', SimpleImputer(strategy='median')),
         ('scaler', StandardScaler())
     ])
 
-    categorical_pipeline = Pipeline([
-        ('imputer', SimpleImputer(strategy='most_frequent')),
+    # For categorical features, we use most frequent imputation followed by one-hot encoding.
+    categorical_pipeline = Pipeline(steps=[
+        ('imputer', SimpleImputer(strategy='most_frequent')),  # or strategy='constant', fill_value='Missing'
         ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False))
     ])
 
-    angular_pipeline = Pipeline([
+    # For angular fatures, convert it to sin and cos components
+    angular_pipeline = Pipeline(steps=[
         ('imputer', SimpleImputer(strategy='median')),
-        ('wind_angle', FunctionTransformer(angle_transform)),
+        ('wind_angle', angle_transformer),
         ('scaler', StandardScaler())
     ])
 
-    preprocessor = ColumnTransformer([
-        ('num', numeric_pipeline, num_cols),
-        ('wind_dir', angular_pipeline, angle_cols),
-        ('cat', categorical_pipeline, cat_cols)
-    ])
+    # Combine the pipelines using ColumnTransformer
+    preprocessor = ColumnTransformer(
+        transformers=[
+            ('num', numeric_pipeline, num_cols),
+            ('wind_dir', angular_pipeline, angle_cols),
+            ('cat', categorical_pipeline, cat_cols)
+        ]
+    )
 
+    # Fit and transform the train and test data
     X_train = preprocessor.fit_transform(X_train)
     X_test = preprocessor.transform(X_test)
 
     return X_train, X_test, y_train, y_test
-
 
 def plot_learning_curve(model, X, y, title=None, cv=5):
     train_sizes, train_scores, val_scores = learning_curve(
@@ -176,9 +208,6 @@ def train_model(model_name, X_train, X_test, y_train, y_test):
 def use_ctgan(ct_gan, X_train, y_train):
     ctgan_samples = 300
     if ct_gan:
-        from sdv.metadata import Metadata
-        from sdv.single_table import CTGANSynthesizer
-
         print(f"Generating {ctgan_samples} CTGAN synthetic samples")
 
         df_recombined = pd.concat([X_train, y_train], axis=1)
@@ -198,9 +227,10 @@ def main():
     args = parse_args()
 
     # Read and preprocess data
-    df_train, df_test = read_train_test_data(args.train, args.test)
-    X_train, X_test, y_train, y_test = preprocess_data(X_train, y_train)
+    X_train, X_test, y_train, y_test = read_train_test_data(args.train, args.test)
     use_ctgan(args.ctgan, X_train, y_train)
+    X_train, X_test, y_train, y_test = preprocess_data(X_train, X_test, y_train, y_test)
+
 
     # Train and evaluate the selected model
     train_model(args.model, X_train, X_test, y_train, y_test)
