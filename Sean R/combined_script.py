@@ -39,6 +39,10 @@ def parse_args():
     parser.add_argument("--model", type=str, choices=["xgboost", "lightgbm", "catboost"], required=True,
                         help="Choose which model to run (xgboost, lightgbm, catboost)")
 
+    # Use ct_gan?
+    parser.add_argument("--CTGAN", type=str, required=True, help="T/F add synthetic data into the train set?")
+
+    #Use Smote or ADA
     return parser.parse_args()
 
 
@@ -169,13 +173,34 @@ def train_model(model_name, X_train, X_test, y_train, y_test):
 
     plot_learning_curve(model, X_train, y_train, title=f"{model_name.upper()} Learning Curve", cv=5)
 
+def use_ctgan(ct_gan, X_train, y_train):
+    ctgan_samples = 300
+    if ct_gan:
+        from sdv.metadata import Metadata
+        from sdv.single_table import CTGANSynthesizer
+
+        print(f"Generating {ctgan_samples} CTGAN synthetic samples")
+
+        df_recombined = pd.concat([X_train, y_train], axis=1)
+        metadata = Metadata.detect_from_dataframe(data=df_recombined, table_name="weather_launch")
+        synthesizer = CTGANSynthesizer(metadata)
+        synthesizer.fit(df_recombined)
+        synthetic_data = synthesizer.sample(num_rows=ctgan_samples)
+
+        df_recombined = pd.concat([df_recombined, synthetic_data], axis=0)
+
+        y_train = df_recombined["result_num"]
+        X_train = df_recombined.drop(columns=["result_num"])
+
+        return X_train, y_train
 
 def main():
     args = parse_args()
 
     # Read and preprocess data
     df_train, df_test = read_train_test_data(args.train, args.test)
-    X_train, X_test, y_train, y_test = preprocess_data(df_train, df_test)
+    X_train, X_test, y_train, y_test = preprocess_data(X_train, y_train)
+    use_ctgan(args.ctgan, X_train, y_train)
 
     # Train and evaluate the selected model
     train_model(args.model, X_train, X_test, y_train, y_test)
