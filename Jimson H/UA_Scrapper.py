@@ -4,6 +4,7 @@ import pandas as pd
 from bs4 import BeautifulSoup
 from enum import Enum
 from datetime import datetime, timedelta
+import time
 
 
 class StationID(Enum):
@@ -32,12 +33,21 @@ def scrape_UA_data(request_time, station_id):
     url = f"https://weather.uwyo.edu/cgi-bin/sounding?region=naconf&TYPE=TEXT%3ALIST&YEAR={year}&MONTH={month}&FROM={day}00&TO={day}{hour}&STNM={station}"
     print(f"URL: {url}")
 
-    response = requests.get(url, verify=False)
-
-    # Check if the server is busy
     busy_message = "Sorry, the server is too busy to process your request."
-    if busy_message in response.text:
-        raise Exception("[UA Scrapper] Server busy.")
+    retry_delay = 1
+    while True:
+        response = requests.get(url, verify=False)
+        if busy_message in response.text:
+            print(f"UA server busy. Retrying in {retry_delay} seconds...")
+            time.sleep(retry_delay)
+        else:
+            break
+
+    # response = requests.get(url, verify=False)
+    #
+    # # Check if the server is busy
+    # if busy_message in response.text:
+    #     raise Exception("[UA Scrapper] Server busy.")
 
     soup = BeautifulSoup(response.text, 'html.parser')
 
@@ -81,10 +91,16 @@ def scrape_UA_data(request_time, station_id):
         else:
             raise Exception("[UA Scrapper] Observation time not found in the station information block.")
 
+        df.columns = ["PRESS", "HGT", "TEMP_AIR", "TEMP_DEWPT", "RELH", "MIXR", "WIND_LVL_DIR", "WIND_LVL_SPD", "THTA", "THTE", "THTV"]
+        df = df[['HGT', 'TEMP_AIR', 'WIND_LVL_DIR', 'WIND_LVL_SPD']]
+        df.insert(0, "DATETIME", observation_time)
+
         return df, observation_time
     else:
         raise Exception("Data not found on the website")
 
 if __name__ == "__main__":
     request_time = datetime.now()
-    scrape_UA_data(request_time, StationID.KVBG)
+    df, observation_time = scrape_UA_data(request_time, StationID.KVBG)
+    print(f"Observation time: {observation_time}")
+    print(df.head(10))
