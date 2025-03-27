@@ -2,17 +2,11 @@ import requests
 import re
 import pandas as pd
 from bs4 import BeautifulSoup
-from enum import Enum
 from datetime import datetime, timedelta
 import time
 
 
-class StationID(Enum):
-    KVBG = 72393
-    KXMR = 74794
-
-
-def scrape_UA_data(request_time, station_id):
+def scrape_UA_data(request_time, station):
     # Round the datetime to the nearest hour
     def round_to_nearest_hour(dt):
         dt_truncated = dt.replace(minute=0, second=0, microsecond=0)
@@ -29,7 +23,6 @@ def scrape_UA_data(request_time, station_id):
     day = request_time.strftime("%d")    # 2-digit day
     hour = request_time.strftime("%H")   # 2-digit hour
 
-    station = station_id.value
     url = f"https://weather.uwyo.edu/cgi-bin/sounding?region=naconf&TYPE=TEXT%3ALIST&YEAR={year}&MONTH={month}&FROM={day}00&TO={day}{hour}&STNM={station}"
     print(f"URL: {url}")
 
@@ -101,6 +94,6 @@ def scrape_UA_data(request_time, station_id):
 
 if __name__ == "__main__":
     request_time = datetime.now()
-    df, observation_time = scrape_UA_data(request_time, StationID.KVBG)
+    df, observation_time = scrape_UA_data(request_time, 74794)
     print(f"Observation time: {observation_time}")
     print(df.head(10))

@@ -5,6 +5,17 @@ import ua_scrapper
 import forecast_requester
 
 from datetime import datetime
+from enum import Enum
+
+class LaunchSite(Enum):
+    KVBG = (72393, 34.7483, -120.5182)
+    KXMR = (74794, 28.396837, -80.605659)
+
+    def __init__(self, station_id, latitude, longitude):
+        self.station_id = station_id
+        self.latitude = latitude
+        self.longitude = longitude
+
 
 ''' 
 Function which takes in raw upper air data in the form of a dataframe (either from military source or wyoming)
@@ -181,13 +192,16 @@ def add_upper_air_conditions(ua_data: pd.DataFrame) -> None:
 Given a time and location, return a dataframe with the attributes needed for getting a prediction
 by getting the latest upper air data and combining it with the Open-Meteo forecast weather data.
 '''
-def get_prediction_data(prediction_time: datetime, latitude: float, longitude: float) -> pd.DataFrame:
+def get_prediction_data(prediction_time: datetime, launch_site: LaunchSite) -> pd.DataFrame:
     request_time = datetime.now()
-    predict_ua, _ = ua_scrapper.scrape_UA_data(request_time, ua_scrapper.StationID.KVBG)
-    ua_table = process_ua_data(predict_ua, "KVBG")
+    predict_ua, _ = ua_scrapper.scrape_UA_data(request_time, launch_site.station_id)
+    ua_table = process_ua_data(predict_ua, launch_site.name)
+
+    print(ua_table.head(10))
+
     add_upper_air_conditions(ua_table)
 
-    predict_forecast = forecast_requester.request_forecast(prediction_time, latitude, longitude)
+    predict_forecast = forecast_requester.request_forecast(prediction_time, launch_site.latitude, launch_site.longitude)
 
     df = pd.DataFrame([predict_forecast])
     for col, value in ua_table.items():
@@ -204,5 +218,5 @@ def create_training_data(ua_csv_paths: list, weather_csv_paths) -> pd.DataFrame:
     pass
 
 if __name__ == "__main__":
-    prediction_data = get_prediction_data(datetime(2025, 3, 28, 12, 30), 42.8339, -10.8214)
+    prediction_data = get_prediction_data(datetime(2025, 3, 28, 12, 30), LaunchSite.KVBG)
     print(prediction_data.columns)
