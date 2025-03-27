@@ -10,6 +10,8 @@ def request_forecast(forecast_time, latitude, longitude):
     retry_session = retry(cache_session, retries=5, backoff_factor=0.2)
     openmeteo = openmeteo_requests.Client(session=retry_session)
 
+    print(f"Getting Open-Meteo weather forecast at lat={latitude}, lon={longitude} for {forecast_time}")
+
     date_str = forecast_time.strftime("%Y-%m-%d")
 
     url = "https://api.open-meteo.com/v1/forecast"
@@ -30,9 +32,17 @@ def request_forecast(forecast_time, latitude, longitude):
         "start_date": date_str,
         "end_date": date_str
     }
-    responses = openmeteo.weather_api(url, params=params)
+
+    try:
+        responses = openmeteo.weather_api(url, params=params)
+    except Exception as e:
+        raise Exception(f"Error receiving forecast from server: {e}")
+
+    if not responses or len(responses) == 0:
+        raise Exception("No response received from the server.")
+
     response = responses[0]
-    print(f"Coordinates {response.Latitude()}°N {response.Longitude()}°E")
+    print(f"Received forecast for lat={response.Latitude()}, lon={response.Longitude()}")
 
     hourly = response.Hourly()
     hourly_temperature_2m = hourly.Variables(0).ValuesAsNumpy()
@@ -106,7 +116,7 @@ def request_forecast(forecast_time, latitude, longitude):
     }
 
     # Create the DataFrame and display it
-    hourly_dataframe = pd.DataFrame(data=hourly_data)
+    df = pd.DataFrame(data=hourly_data)
     # pd.set_option('display.max_columns', None)
     # print(hourly_dataframe.head(10))
 
@@ -116,13 +126,51 @@ def request_forecast(forecast_time, latitude, longitude):
     else:
         target_time = target_time.tz_convert('UTC')
 
-    # Find the row whose date is closest to the target time
-    closest_index = (hourly_dataframe['date'] - target_time).abs().idxmin()
-    closest_row = hourly_dataframe.loc[closest_index]
+    # # Find the row whose date is closest to the target time
+    # closest_index = (hourly_dataframe['date'] - target_time).abs().idxmin()
+    # closest_row = hourly_dataframe.loc[closest_index]
 
-    return closest_row
+    # Convert the date column to integer timestamps (nanoseconds since epoch)
+    df = df.copy()
+    df['ts'] = df['date'].astype('int64')
+    target_ts = target_time.value
+
+    # Find the lower and upper bounds
+    lower_df = df[df['ts'] <= target_ts]
+    upper_df = df[df['ts'] >= target_ts]
+
+    # If target_time is outside the range, return the closest available row
+    if lower_df.empty:
+        return df.iloc[0]
+    if upper_df.empty:
+        return df.iloc[-1]
+
+    # Get the row right before and right after the forecast time
+    lower_row = lower_df.iloc[-1]
+    upper_row = upper_df.iloc[0]
+
+    # If the forecast time exactly matches a row, return it
+    if lower_row['ts'] == upper_row['ts']:
+        print("Forecast for the exact time request is found")
+        return lower_row.drop('ts')
+    else:
+        print("No forecast for the exact time requested, using interpolation")
+
+    # Calculate interpolation fraction between the two timestamps
+    fraction = (target_ts - lower_row['ts']) / (upper_row['ts'] - lower_row['ts'])
+
+    # Interpolate each numeric value
+    interpolated = {}
+    interpolated['date'] = target_time
+    for col in df.columns:
+        if col in ['date', 'ts']:
+            continue
+        # Linear interpolation: value = lower + fraction*(upper - lower)
+        interpolated[col] = lower_row[col] + fraction * (upper_row[col] - lower_row[col])
+
+    return pd.Series(interpolated)
 
 
 if __name__ == "__main__":
-    forecast = request_forecast(datetime(2025, 3, 30, 11, 24), 42.8339, -10.8214)
+    forecast = request_forecast(datetime(2025, 3, 30, 11, 00), 42.8339, -10.8214)
     print(forecast)
