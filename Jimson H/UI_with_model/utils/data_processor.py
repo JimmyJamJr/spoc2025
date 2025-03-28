@@ -1,13 +1,20 @@
 import pandas as pd
 import numpy as np
 
-import ua_scrapper
-import forecast_requester
+import joblib
 
-from datetime import datetime
+from utils import ua_scrapper
+from utils import forecast_requester
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder, FunctionTransformer, StandardScaler
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+
+from datetime import datetime, timezone
 from enum import Enum
 
 class LaunchSite(Enum):
+    # Add additional launch sites to this list
     KVBG = (72393, 34.7483, -120.5182)
     KXMR = (74794, 28.396837, -80.605659)
 
@@ -15,6 +22,16 @@ class LaunchSite(Enum):
         self.station_id = station_id
         self.latitude = latitude
         self.longitude = longitude
+
+
+# Function to convert wind direction in degrees to sine and cosine components.
+def angle_transform(X):
+    # X is assumed to be a 2D numpy array with shape (n_samples, 1)
+    radians = np.deg2rad(X.astype(float))
+    sin_component = np.sin(radians)
+    cos_component = np.cos(radians)
+    # Concatenate the sine and cosine features along the second axis.
+    return np.hstack([sin_component, cos_component])
 
 
 ''' 
@@ -146,6 +163,7 @@ def process_ua_data(data: pd.DataFrame, location_name: str = "", fill_missing_da
 
     table.columns = new_col_names
     table = table.reset_index(drop=False)
+
     return table
 
 
@@ -193,11 +211,9 @@ Given a time and location, return a dataframe with the attributes needed for get
 by getting the latest upper air data and combining it with the Open-Meteo forecast weather data.
 '''
 def get_prediction_data(prediction_time: datetime, launch_site: LaunchSite) -> pd.DataFrame:
-    request_time = datetime.now()
+    request_time = datetime.now(timezone.utc)
     predict_ua, _ = ua_scrapper.scrape_UA_data(request_time, launch_site.station_id)
     ua_table = process_ua_data(predict_ua, launch_site.name)
-
-    print(ua_table.head(10))
 
     add_upper_air_conditions(ua_table)
 
@@ -209,6 +225,56 @@ def get_prediction_data(prediction_time: datetime, launch_site: LaunchSite) -> p
     df = df.drop(columns=["date", "datetime"], axis=1)
     print(f"Created prediction data for {prediction_time}")
     return df
+
+
+def process_prediction_data(df: pd.DataFrame) -> pd.DataFrame:
+    cols_to_keep = ['temperature_2m', 'relative_humidity_2m', 'dew_point_2m',
+       'precipitation', 'snowfall', 'snow_depth', 'weather_code',
+       'pressure_msl', 'surface_pressure', 'cloud_cover', 'cloud_cover_low',
+       'cloud_cover_mid', 'cloud_cover_high', 'wind_speed_10m',
+       'wind_speed_100m', 'wind_direction_10m', 'wind_direction_100m',
+       'wind_gusts_10m', 'TEMP_AIR_0K_to_10K', 'TEMP_AIR_10K_to_20K',
+       'TEMP_AIR_20K_to_35K', 'WIND_DIR_0K_to_10K', 'WIND_DIR_10K_to_20K',
+       'WIND_DIR_20K_to_35K', 'MAX_WIND_SPD', 'MAX_WIND_SHEAR']
+
+    df = df[cols_to_keep]
+
+    # Detect categorical columns and numerical columns
+    cat_cols = df.select_dtypes(include=['object', 'category', 'bool', 'string']).columns.tolist()
+    num_cols = df.select_dtypes(include=['number']).columns.tolist()
+
+    # Weather code should be in categorical columns
+    cat_cols.append("weather_code")
+    num_cols.remove("weather_code")
+
+    # Wind direction needs to be treated separately as an angle
+    angle_cols = [col for col in df.columns if "dir" in col.lower()]
+
+    for col in angle_cols:
+        num_cols.remove(col)
+
+    print("Categorical columns:", cat_cols)
+    print("Numeric columns:", num_cols)
+    print("Angular columns:", angle_cols)
+
+    preprocessor = joblib.load("preprocessor.pkl")
+
+    # Fit and transform the train and test data
+    df = preprocessor.transform(df)
+    print("After preprocessing pipeline:")
+    print(f"Training data shape: {df.shape}")
+
+    final_feature_names = []
+    final_feature_names.extend(num_cols)
+    for col in angle_cols:
+        final_feature_names.append(f"{col}_sin")
+        final_feature_names.append(f"{col}_cos")
+    cat_encoder = preprocessor.named_transformers_['cat'].named_steps['onehot']
+    cat_feature_names = cat_encoder.get_feature_names_out(cat_cols)
+    final_feature_names.extend(cat_feature_names)
+    print("Final feature names:", final_feature_names)
+    return df
+
 
 '''
 Function for opening UA data from a csv file provided by the weather squadron. 

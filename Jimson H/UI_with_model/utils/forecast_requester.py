@@ -166,7 +166,13 @@ def request_forecast(forecast_time, latitude, longitude):
         if col in ['date', 'ts']:
             continue
         # Linear interpolation: value = lower + fraction*(upper - lower)
-        interpolated[col] = lower_row[col] + fraction * (upper_row[col] - lower_row[col])
+        if col == 'weather_code':
+            if fraction < 0.5:
+                interpolated[col] = lower_row[col]
+            else:
+                interpolated[col] = upper_row[col]
+        else:
+            interpolated[col] = lower_row[col] + fraction * (upper_row[col] - lower_row[col])
 
     return pd.Series(interpolated)
 
