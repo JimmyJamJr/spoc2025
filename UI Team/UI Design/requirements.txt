@@ -1,0 +1,7 @@
+streamlit
+folium
+streamlit-folium
+pandas
+requests-cache
+openmeteo_requests
+retry-requests
