@@ -1,11 +1,12 @@
 import streamlit as st
 import folium
-from streamlit_folium import folium_static
+from streamlit_folium import st_folium
 from datetime import date, timedelta
 import openmeteo_requests
 import requests_cache
 import pandas as pd
 from retry_requests import retry
+import os
 
 # Setup Open-Meteo API client with caching and retry mechanism
 cache_session = requests_cache.CachedSession('.cache', expire_after=3600)
@@ -18,60 +19,55 @@ st.title("Rocket Launch Weather Predictor")
 # Sidebar for User Input
 st.sidebar.header("User Input")
 
+# Load launch site data from CSV relative to the script location
+script_dir = os.path.dirname(os.path.abspath(__file__))
+csv_path = os.path.join(script_dir, "launch_sites.csv")
+if not os.path.exists(csv_path):
+    st.error("CSV file 'launch_sites.csv' not found at: " + csv_path)
+    st.stop()
+
+launch_df = pd.read_csv(csv_path)  # Expects columns: country, latitude, longitude, site_name
+
 # Country Selection
-country = st.sidebar.radio("Select a Country", ["Russia", "China", "Iran"])
+countries = sorted(launch_df['country'].unique())
+country = st.sidebar.radio("Select a Country", countries)
 
-# Launch Sites Data
-launch_sites = {
-    "Russia": [
-        (59.328, 39.944, "Vologda-20 Missile Base"),
-        (80.616, 58.049, "Ernst Krenkel Observatory"),
-        (62.927, 40.574, "Plesetsk Cosmodrome"),
-        (57.255, 33.069, "Gorodomlya Island"),
-        (51.416, 128.116, "Svobodny Cosmodrome"),
-        (48.567, 45.720, "Kapustin Yar"),
-        (51.883, 128.334, "Vostochny Cosmodrome"),
-        (51.884, 128.332, "Vostochny Cosmodrome Site 1A"),
-        (51.885, 128.335, "Vostochny Cosmodrome Site 1S")
-    ],
-    "China": [
-        (40.958, 100.291, "Jiuquan Satellite Launch Center"),
-        (37.590, 112.550, "Taiyuan Satellite Launch Center"),
-        (28.246, 102.026, "Xichang Satellite Launch Center"),
-        (19.614, 110.951, "Hainan Island Launch Site"),
-        (39.847, 106.003, "Jilantai Missile Test Range")
-    ],
-    "Iran": [
-        (35.234, 53.922, "Imam Khomeini Space Center"),
-        (34.640, 50.876, "Qom Space Center"),
-        (35.243, 53.950, "Semnan Launch Pad"),
-        (35.745, 50.949, "Mahdasht Space Center"),
-        (34.985, 50.780, "Kenesht Canyon Missile Site"),
-        (33.543, 51.128, "Panj Pelleh Missile Site")
-    ]
-}
+# Filter launch sites by selected country
+country_sites = launch_df[launch_df['country'] == country]
 
-# Set map center and zoom level based on selected country
-country_centers = {
-    "Russia": [60, 90, 3],
-    "China": [35, 105, 4],
-    "Iran": [32, 54, 5]
-}
-map_center, map_zoom = country_centers[country][:2], country_centers[country][2]
+# Auto-fill logic variables
+clicked_site = None
+site_names = country_sites['site_name'].tolist()
 
-# Create a Folium Map with Default Location
-m = folium.Map(location=map_center, zoom_start=map_zoom)
+# Display Interactive Map and capture click first
+latitudes = country_sites['latitude']
+longitudes = country_sites['longitude']
+padding = 0.5  # degree buffer around the edges
+min_lat, max_lat = latitudes.min() - padding, latitudes.max() + padding
+min_lon, max_lon = longitudes.min() - padding, longitudes.max() + padding
+avg_lat = (min_lat + max_lat) / 2
+avg_lon = (min_lon + max_lon) / 2
+m = folium.Map(location=[avg_lat, avg_lon], zoom_start=5)
 
-# Add Markers for Selected Country
-for lat, lon, name in launch_sites[country]:
-    folium.Marker([lat, lon], popup=name, tooltip=name).add_to(m)
+for _, row in country_sites.iterrows():
+    folium.Marker([row['latitude'], row['longitude']], popup=row['site_name'], tooltip=row['site_name']).add_to(m)
 
-# Display Map
-folium_static(m)
+m.fit_bounds([[min_lat, min_lon], [max_lat, max_lon]])
+map_data = st_folium(m, width=700, height=500)
 
-# User selects a launch site
-selected_site = st.sidebar.selectbox("Select a Launch Site", [site[2] for site in launch_sites[country]])
-selected_coords = next((lat, lon) for lat, lon, name in launch_sites[country] if name == selected_site)
+# Determine if a map click changed the selected site
+if map_data and map_data.get("last_object_clicked"):
+    click_lat = map_data["last_object_clicked"]["lat"]
+    click_lon = map_data["last_object_clicked"]["lng"]
+    for _, row in country_sites.iterrows():
+        if abs(row['latitude'] - click_lat) < 0.01 and abs(row['longitude'] - click_lon) < 0.01:
+            clicked_site = row['site_name']
+            break
+
+# Select box and update only if no click happened
+selected_site = st.sidebar.selectbox("Select a Launch Site", site_names, index=site_names.index(clicked_site) if clicked_site else 0)
+selected_info = country_sites[country_sites['site_name'] == selected_site].iloc[0]
+selected_coords = (selected_info['latitude'], selected_info['longitude'])
 
 # Fetch Weather Data for Selected Launch Site
 latitude, longitude = selected_coords
@@ -119,12 +115,12 @@ if responses:
             inclusive="left"
         )
     }
-    
+
     # Extract hourly weather data
     weather_params = params["hourly"]
     for i, param in enumerate(weather_params):
         hourly_data[param] = hourly.Variables(i).ValuesAsNumpy()
-    
+
     hourly_dataframe = pd.DataFrame(data=hourly_data)
     st.subheader(f"Weather Forecast for {selected_site} on {launch_date}")
     st.write(hourly_dataframe)
