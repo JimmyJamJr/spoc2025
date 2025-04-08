@@ -9,172 +9,138 @@ import streamlit as st
 import folium
 from streamlit_folium import st_folium
 from datetime import date, timedelta
-from math import isclose
+import openmeteo_requests
+import requests_cache
 import pandas as pd
-import matplotlib.pyplot as plt
-import requests
+from retry_requests import retry
+import os
 
-st.set_page_config(page_title="Rocket Launch Weather", layout="wide")
-st.title("Launch Weather Predictor")
+# Setup Open-Meteo API client with caching and retry mechanism
+cache_session = requests_cache.CachedSession('.cache', expire_after=3600)
+retry_session = retry(cache_session, retries=5, backoff_factor=0.2)
+openmeteo = openmeteo_requests.Client(session=retry_session)
 
-# --- Sidebar Input ---
+# Streamlit App Title
+st.title("Rocket Launch Weather Predictor")
+
+# Sidebar for User Input
 st.sidebar.header("User Input")
-country = st.sidebar.radio("Select a Country", ["Russia", "China", "Iran", "USA"])
 
-# --- Launch Sites ---
-launch_sites = {
-    "Russia": [
-        (59.328, 39.944, "Vologda-20 Missile Base"),
-        (80.616, 58.049, "Ernst Krenkel Observatory"),
-        (62.927, 40.574, "Plesetsk Cosmodrome"),
-        (57.255, 33.069, "Gorodomlya Island"),
-        (51.416, 128.116, "Svobodny Cosmodrome"),
-        (48.567, 45.720, "Kapustin Yar"),
-        (51.883, 128.334, "Vostochny Cosmodrome"),
-        (51.884, 128.332, "Vostochny Cosmodrome Site 1A"),
-        (51.885, 128.335, "Vostochny Cosmodrome Site 1S")
-    ],
-    "China": [
-        (40.958, 100.291, "Jiuquan Satellite Launch Center"),
-        (37.590, 112.550, "Taiyuan Satellite Launch Center"),
-        (28.246, 102.026, "Xichang Satellite Launch Center"),
-        (19.614, 110.951, "Hainan Island Launch Site"),
-        (39.847, 106.003, "Jilantai Missile Test Range")
-    ],
-    "Iran": [
-        (35.234, 53.922, "Imam Khomeini Space Center"),
-        (34.640, 50.876, "Qom Space Center"),
-        (35.243, 53.950, "Semnan Launch Pad"),
-        (35.745, 50.949, "Mahdasht Space Center"),
-        (34.985, 50.780, "Kenesht Canyon Missile Site"),
-        (33.543, 51.128, "Panj Pelleh Missile Site")
-    ],
-    "USA": [
-        (28.5721, -80.6480, "Cape"),
-        (34.742, -120.572, "Vandenberg Space Force Base")
-    ]
-}
+# Get the directory of this script
+script_dir = os.path.dirname(os.path.abspath(__file__))
 
-country_centers = {
-    "Russia": [60, 90, 3],
-    "China": [35, 105, 4],
-    "Iran": [32, 54, 5],
-    "USA": [37, -95, 4]
-}
-map_center, zoom = country_centers[country][:2], country_centers[country][2]
-sites = launch_sites[country]
+# Move up to 'Finalized UI'
+finalized_ui_dir = os.path.abspath(os.path.join(script_dir, ".."))
 
-if "selected_site" not in st.session_state or st.session_state.selected_site not in [s[2] for s in sites]:
-    st.session_state.selected_site = sites[0][2]
+# Build the path to the CSV in 'data' folder
+csv_path = os.path.join(finalized_ui_dir, "data", "adversary_sites_with_closest_stations.csv")
 
-site_names = [site[2] for site in sites]
-st.sidebar.selectbox("Select a Launch Site", site_names, index=site_names.index(st.session_state.selected_site), key="selected_site")
+# Check if CSV exists
+if not os.path.exists(csv_path):
+    st.error(f"CSV file 'adversary_sites_with_closest_stations.csv' not found at: {csv_path}")
+    st.stop()
 
-selected_coords = next((lat, lon) for lat, lon, name in sites if name == st.session_state.selected_site)
-m = folium.Map(location=selected_coords, zoom_start=zoom)
+# Load the CSV
+launch_df = pd.read_csv(csv_path)
 
-for lat, lon, name in sites:
-    color = "red" if name == st.session_state.selected_site else "blue"
-    folium.Marker(
-        location=[lat, lon],
-        popup=name,
-        tooltip="Click to select",
-        icon=folium.Icon(color=color)
-    ).add_to(m)
 
-map_data = st_folium(m, height=550, returned_objects=["last_clicked"])
-clicked = map_data.get("last_clicked", None)
+launch_df = pd.read_csv(csv_path)  # Expects columns: country, latitude, longitude, site_name
 
-if clicked:
-    clicked_lat = clicked["lat"]
-    clicked_lon = clicked["lng"]
-    for lat, lon, name in sites:
-        if isclose(lat, clicked_lat, abs_tol=0.01) and isclose(lon, clicked_lon, abs_tol=0.01):
-            st.session_state.selected_site = name
-            st.experimental_rerun()
+# Country Selection
+countries = sorted(launch_df['Country'].unique())
+country = st.sidebar.radio("Select a Country", countries)
 
+# Filter launch sites by selected country
+country_sites = launch_df[launch_df['Country'] == country]
+
+# Auto-fill logic variables
+clicked_site = None
+site_names = country_sites['Site'].tolist()
+
+# Display Interactive Map and capture click first
+latitudes = country_sites['LAT']
+longitudes = country_sites['LON']
+padding = 0.5  # degree buffer around the edges
+min_lat, max_lat = latitudes.min() - padding, latitudes.max() + padding
+min_lon, max_lon = longitudes.min() - padding, longitudes.max() + padding
+avg_lat = (min_lat + max_lat) / 2
+avg_lon = (min_lon + max_lon) / 2
+m = folium.Map(location=[avg_lat, avg_lon], zoom_start=5)
+
+for _, row in country_sites.iterrows():
+    folium.Marker([row['LAT'], row['LON']], popup=row['Site'], tooltip=row['Site']).add_to(m)
+
+m.fit_bounds([[min_lat, min_lon], [max_lat, max_lon]])
+map_data = st_folium(m, width=700, height=500)
+
+# Determine if a map click changed the selected site
+if map_data and map_data.get("last_object_clicked"):
+    click_lat = map_data["last_object_clicked"]["lat"]
+    click_lon = map_data["last_object_clicked"]["lng"]
+    for _, row in country_sites.iterrows():
+        if abs(row['LAT'] - click_lat) < 0.01 and abs(row['LON'] - click_lon) < 0.01:
+            clicked_site = row['Site']
+            break
+
+# Select box and update only if no click happened
+selected_site = st.sidebar.selectbox("Select a Launch Site", site_names, index=site_names.index(clicked_site) if clicked_site else 0)
+selected_info = country_sites[country_sites['Site'] == selected_site].iloc[0]
+selected_coords = (selected_info['LAT'], selected_info['LON'])
+
+# Fetch Weather Data for Selected Launch Site
+latitude, longitude = selected_coords
 min_launch_date = date(2016, 1, 1)
 max_launch_date = date.today() + timedelta(days=15)
-launch_date = st.sidebar.date_input("Select Launch Date", value=date.today(), min_value=min_launch_date, max_value=max_launch_date)
+launch_date = st.sidebar.date_input("Select Date", value=date.today(), min_value=min_launch_date, max_value=max_launch_date)
 
-# --- Weather Variable Selection ---
-st.sidebar.subheader("Weather Variables")
-weather_options = {
-    "Temperature (2m)": "temperature_2m_previous_day0",
-    "Relative Humidity (2m)": "relative_humidity_2m_previous_day0",
-    "Dew Point (2m)": "dew_point_2m_previous_day0",
-    "Precipitation": "precipitation_previous_day0",
-    "Rain": "rain_previous_day0",
-    "Showers": "showers_previous_day0",
-    "Snowfall": "snowfall_previous_day0",
-    "Weather Code": "weather_code_previous_day0",
-    "Pressure (MSL)": "pressure_msl_previous_day0",
-    "Cloud Cover": "cloud_cover_previous_day0",
-    "Surface Pressure": "surface_pressure_previous_day0",
-    "Wind Speed (10m)": "wind_speed_10m_previous_day0",
-    "Wind Direction (10m)": "wind_direction_10m_previous_day0",
-    "Wind Speed (80m)": "wind_speed_80m_previous_day0",
-    "Wind Speed (120m)": "wind_speed_120m_previous_day0",
-    "Wind Speed (180m)": "wind_speed_180m_previous_day0",
-    "Wind Direction (80m)": "wind_direction_80m_previous_day0",
-    "Wind Direction (120m)": "wind_direction_120m_previous_day0",
-    "Wind Direction (180m)": "wind_direction_180m_previous_day0"
-}
+# Set dynamic lead time constraints
+max_lead_time = max(0, min(7, 15 - (launch_date - date.today()).days))
+lead_time = st.sidebar.number_input("Lead Time (days)", min_value=0, max_value=max_lead_time, value=0)
 
-selected_labels = []
-selected_vars = []
-for label, full_api_var in weather_options.items():
-    if st.sidebar.checkbox(label, value=("Temperature" in label or "Precipitation" in label)):
-        selected_labels.append(label)
-        selected_vars.append(full_api_var)
-
-latitude, longitude = selected_coords
+forecast_date = launch_date + timedelta(days=lead_time)
+lead_time_str = f"day{lead_time}"
 api_url = "https://previous-runs-api.open-meteo.com/v1/forecast"
 params = {
     "latitude": latitude,
     "longitude": longitude,
-    "hourly": selected_vars,
+    "hourly": [
+        f"temperature_2m_previous_{lead_time_str}", f"relative_humidity_2m_previous_{lead_time_str}",
+        f"dew_point_2m_previous_{lead_time_str}", f"apparent_temperature_previous_{lead_time_str}",
+        f"precipitation_previous_{lead_time_str}", f"rain_previous_{lead_time_str}",
+        f"showers_previous_{lead_time_str}", f"snowfall_previous_{lead_time_str}",
+        f"weather_code_previous_{lead_time_str}", f"pressure_msl_previous_{lead_time_str}",
+        f"cloud_cover_previous_{lead_time_str}", f"surface_pressure_previous_{lead_time_str}",
+        f"wind_speed_10m_previous_{lead_time_str}", f"wind_direction_10m_previous_{lead_time_str}",
+        f"wind_speed_80m_previous_{lead_time_str}", f"wind_speed_120m_previous_{lead_time_str}",
+        f"wind_speed_180m_previous_{lead_time_str}", f"wind_direction_80m_previous_{lead_time_str}",
+        f"wind_direction_120m_previous_{lead_time_str}", f"wind_direction_180m_previous_{lead_time_str}"
+    ],
     "models": "best_match",
-    "start_date": launch_date.strftime("%Y-%m-%d"),
-    "end_date": launch_date.strftime("%Y-%m-%d"),
-    "timezone": "UTC"
+    "start_date": forecast_date.strftime("%Y-%m-%d"),
+    "end_date": forecast_date.strftime("%Y-%m-%d")
 }
 
-try:
-    response = requests.get(api_url, params=params)
-    response.raise_for_status()
-    data = response.json()
+responses = openmeteo.weather_api(api_url, params=params)
 
-    if "hourly" in data and "time" in data["hourly"]:
-        df = pd.DataFrame(data["hourly"])
-        df["time"] = pd.to_datetime(df["time"])
-        df.set_index("time", inplace=True)
+if responses:
+    response = responses[0]
+    hourly = response.Hourly()
+    hourly_data = {
+        "date": pd.date_range(
+            start=pd.to_datetime(hourly.Time(), unit="s", utc=True),
+            end=pd.to_datetime(hourly.TimeEnd(), unit="s", utc=True),
+            freq=pd.Timedelta(seconds=hourly.Interval()),
+            inclusive="left"
+        )
+    }
 
-        st.subheader(f"Weather Forecast for {st.session_state.selected_site} on {launch_date}")
-        st.dataframe(df.head())
+    # Extract hourly weather data
+    weather_params = params["hourly"]
+    for i, param in enumerate(weather_params):
+        hourly_data[param] = hourly.Variables(i).ValuesAsNumpy()
 
-        fig, ax = plt.subplots(figsize=(14, 6))
-        plotted = 0
-
-        for label, var in zip(selected_labels, selected_vars):
-            base_var = var.replace("_previous_day0", "")
-            if base_var in df.columns:
-                ax.plot(df.index, df[base_var], label=label)
-                plotted += 1
-            else:
-                st.warning(f"⚠️ Variable `{label}` not in API response")
-
-        if plotted > 0:
-            ax.set_title("Weather Forecast Over Time")
-            ax.set_xlabel("Time (UTC)")
-            ax.set_ylabel("Value")
-            ax.legend()
-            ax.grid(True)
-            st.pyplot(fig)
-        else:
-            st.error("❌ No selected variables could be plotted.")
-    else:
-        st.warning("⚠️ No hourly data returned for this site/date.")
-except Exception as e:
-    st.error(f"❌ API error: {e}")
-
+    hourly_dataframe = pd.DataFrame(data=hourly_data)
+    st.subheader(f"Weather Forecast for {selected_site} on {launch_date}")
+    st.write(hourly_dataframe)
+else:
+    st.error("Failed to fetch weather data. Please try again later.")

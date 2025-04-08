@@ -19,9 +19,11 @@ st.title("Rocket Launch Weather Predictor")
 # Sidebar for User Input
 st.sidebar.header("User Input")
 
-# Load launch site data from CSV relative to the script location
+# Load launch site data from CSV one folder above the script
 script_dir = os.path.dirname(os.path.abspath(__file__))
-csv_path = os.path.join(script_dir, "launch_sites.csv")
+parent_dir = os.path.abspath(os.path.join(script_dir, ".."))
+csv_path = os.path.join(parent_dir, "adversary_sites_with_closest_stations.csv")
+
 if not os.path.exists(csv_path):
     st.error("CSV file 'launch_sites.csv' not found at: " + csv_path)
     st.stop()
@@ -29,19 +31,19 @@ if not os.path.exists(csv_path):
 launch_df = pd.read_csv(csv_path)  # Expects columns: country, latitude, longitude, site_name
 
 # Country Selection
-countries = sorted(launch_df['country'].unique())
+countries = sorted(launch_df['Country'].unique())
 country = st.sidebar.radio("Select a Country", countries)
 
 # Filter launch sites by selected country
-country_sites = launch_df[launch_df['country'] == country]
+country_sites = launch_df[launch_df['Country'] == country]
 
 # Auto-fill logic variables
 clicked_site = None
-site_names = country_sites['site_name'].tolist()
+site_names = country_sites['Site'].tolist()
 
 # Display Interactive Map and capture click first
-latitudes = country_sites['latitude']
-longitudes = country_sites['longitude']
+latitudes = country_sites['LAT']
+longitudes = country_sites['LON']
 padding = 0.5  # degree buffer around the edges
 min_lat, max_lat = latitudes.min() - padding, latitudes.max() + padding
 min_lon, max_lon = longitudes.min() - padding, longitudes.max() + padding
@@ -50,7 +52,7 @@ avg_lon = (min_lon + max_lon) / 2
 m = folium.Map(location=[avg_lat, avg_lon], zoom_start=5)
 
 for _, row in country_sites.iterrows():
-    folium.Marker([row['latitude'], row['longitude']], popup=row['site_name'], tooltip=row['site_name']).add_to(m)
+    folium.Marker([row['LAT'], row['LON']], popup=row['Site'], tooltip=row['Site']).add_to(m)
 
 m.fit_bounds([[min_lat, min_lon], [max_lat, max_lon]])
 map_data = st_folium(m, width=700, height=500)
@@ -60,14 +62,14 @@ if map_data and map_data.get("last_object_clicked"):
     click_lat = map_data["last_object_clicked"]["lat"]
     click_lon = map_data["last_object_clicked"]["lng"]
     for _, row in country_sites.iterrows():
-        if abs(row['latitude'] - click_lat) < 0.01 and abs(row['longitude'] - click_lon) < 0.01:
-            clicked_site = row['site_name']
+        if abs(row['LAT'] - click_lat) < 0.01 and abs(row['LON'] - click_lon) < 0.01:
+            clicked_site = row['Site']
             break
 
 # Select box and update only if no click happened
 selected_site = st.sidebar.selectbox("Select a Launch Site", site_names, index=site_names.index(clicked_site) if clicked_site else 0)
-selected_info = country_sites[country_sites['site_name'] == selected_site].iloc[0]
-selected_coords = (selected_info['latitude'], selected_info['longitude'])
+selected_info = country_sites[country_sites['Site'] == selected_site].iloc[0]
+selected_coords = (selected_info['LAT'], selected_info['LON'])
 
 # Fetch Weather Data for Selected Launch Site
 latitude, longitude = selected_coords
