@@ -42,13 +42,15 @@ def process_ua_data(data: pd.DataFrame, location_name: str = "", fill_missing_da
     bins = [0, 10000, 20000, np.inf]
     bin_names = ['0K_to_10K', '10K_to_20K', '20K_to_35K']
 
-    print(f"Processing UA data for: {location_name}")
+    if verbose:
+        print(f"Processing UA data for: {location_name}")
 
     # Keep only the columns we need from the data
     to_keep = ['DATETIME', 'HGT', 'TEMP_AIR', 'WIND_LVL_DIR', 'WIND_LVL_SPD']
     data = data[to_keep]
 
-    print(f"UA starting shape: {data.shape}")
+    if verbose:
+        print(f"UA starting shape: {data.shape}")
 
     # First try to parse with the full format
     data['DATE'] = pd.to_datetime(
@@ -66,13 +68,15 @@ def process_ua_data(data: pd.DataFrame, location_name: str = "", fill_missing_da
     )
     data = data.loc[data['DATE'].notna()]
 
-    print(f"After parsing datetime: {data.shape}")
+    if verbose:
+        print(f"After parsing datetime: {data.shape}")
 
     # Create a new df that has one row for each day from the first observation to the last
     start_date = data['DATE'].min().normalize()
     end_date = data['DATE'].max().normalize()
     date_range = pd.date_range(start=start_date, end=end_date)
-    print(f"UA data go from {start_date} to {end_date}")
+    if verbose:
+        print(f"UA data go from {start_date} to {end_date}")
 
     date_df = pd.DataFrame(np.array(date_range).T, columns=['DATE'])
     date_df['YEAR'] = date_df['DATE'].dt.year
@@ -99,7 +103,8 @@ def process_ua_data(data: pd.DataFrame, location_name: str = "", fill_missing_da
 
     # Remove all rows with invalid height (negative, missing, etc)
     data = data.loc[data['HGT_BIN'].notna()]
-    print(f"After assigning height bin: {data.shape}")
+    if verbose:
+        print(f"After assigning height bin: {data.shape}")
 
     data.drop(['DATETIME', 'DATE', 'HGT'], axis=1, inplace=True)
     data = data[['HGT_BIN', 'YEAR', 'MONTH', 'DAY', 'TEMP_AIR', 'WIND_LVL_DIR', 'WIND_LVL_SPD']]
@@ -109,7 +114,8 @@ def process_ua_data(data: pd.DataFrame, location_name: str = "", fill_missing_da
     # If we only want to keep days that have observations change to right join
     data = pd.merge(date_df, data, on=['HGT', 'YEAR', 'MONTH', 'DAY'], how="left" if fill_missing_days else "right")
 
-    print(f"After merge by date and height: {data.shape}")
+    if verbose:
+        print(f"After merge by date and height: {data.shape}")
 
     # Discard the time information in the case that there are multiple observations in each day
     data = data.groupby(['HGT', 'YEAR', 'MONTH', 'DAY'], observed=True).mean()
@@ -171,11 +177,13 @@ def process_ua_data(data: pd.DataFrame, location_name: str = "", fill_missing_da
 Function which takes in preprocessed upper air dataframe and calculates extra properties
 such as wind shear, max wind speed, and max wind shear (in place)
 '''
-def add_upper_air_conditions(ua_data: pd.DataFrame) -> None:
+def add_upper_air_conditions(ua_data: pd.DataFrame, verbose = False) -> None:
     wind_cols = ['0K_to_10K', '10K_to_20K', '20K_to_35K']
 
     # Wind shear calculation taken from Captain Bordeau's script
-    print("Adding wind shear to UA dataset")
+    if verbose:
+        print("Adding wind shear to UA dataset")
+
     for bottom_col, top_col in zip(wind_cols, wind_cols[1:]):
         mag_top = ua_data['WIND_SPD_'+top_col]
         mag_bottom = ua_data['WIND_SPD_'+bottom_col]
@@ -203,14 +211,15 @@ def add_upper_air_conditions(ua_data: pd.DataFrame) -> None:
     shear_cols = [f'WIND_SHEAR_{col}' for col in wind_cols[1:]]  # Skip the first layer since shear is calculated for pairs
     ua_data['MAX_WIND_SHEAR'] = ua_data[shear_cols].max(axis=1)
 
-    print("Added MAX_WIND_SPD and MAX_WIND_SHEAR to UA dataset")
+    if verbose:
+        print("Added MAX_WIND_SPD and MAX_WIND_SHEAR to UA dataset")
 
 
 '''
 Given a time and location, return a dataframe with the attributes needed for getting a prediction
 by getting the latest upper air data and combining it with the Open-Meteo forecast weather data.
 '''
-def get_prediction_data(prediction_time: datetime, launch_site: LaunchSite) -> pd.DataFrame:
+def get_prediction_data(prediction_time: datetime, launch_site: LaunchSite, verbose = False) -> pd.DataFrame:
     request_time = datetime.now(timezone.utc)
     predict_ua, _ = ua_scrapper.scrape_UA_data(request_time, launch_site.station_id)
     ua_table = process_ua_data(predict_ua, launch_site.name)
@@ -223,11 +232,12 @@ def get_prediction_data(prediction_time: datetime, launch_site: LaunchSite) -> p
     for col, value in ua_table.items():
         df[col] = value
     df = df.drop(columns=["date", "datetime"], axis=1)
-    print(f"Created prediction data for {prediction_time}")
+    if verbose:
+        print(f"Created prediction data for {prediction_time}")
     return df
 
 
-def process_prediction_data(df: pd.DataFrame) -> pd.DataFrame:
+def process_prediction_data(df: pd.DataFrame, verbose = False) -> pd.DataFrame:
     cols_to_keep = ['temperature_2m', 'relative_humidity_2m', 'dew_point_2m',
        'precipitation', 'snowfall', 'snow_depth', 'weather_code',
        'pressure_msl', 'surface_pressure', 'cloud_cover', 'cloud_cover_low',
@@ -253,16 +263,18 @@ def process_prediction_data(df: pd.DataFrame) -> pd.DataFrame:
     for col in angle_cols:
         num_cols.remove(col)
 
-    print("Categorical columns:", cat_cols)
-    print("Numeric columns:", num_cols)
-    print("Angular columns:", angle_cols)
+    if verbose:
+        print("Categorical columns:", cat_cols)
+        print("Numeric columns:", num_cols)
+        print("Angular columns:", angle_cols)
 
-    preprocessor = joblib.load("preprocessor.pkl")
+    preprocessor = joblib.load("utils/preprocessor.pkl")
 
     # Fit and transform the train and test data
     df = preprocessor.transform(df)
-    print("After preprocessing pipeline:")
-    print(f"Training data shape: {df.shape}")
+    if verbose:
+        print("After preprocessing pipeline:")
+        print(f"Training data shape: {df.shape}")
 
     final_feature_names = []
     final_feature_names.extend(num_cols)
@@ -272,7 +284,8 @@ def process_prediction_data(df: pd.DataFrame) -> pd.DataFrame:
     cat_encoder = preprocessor.named_transformers_['cat'].named_steps['onehot']
     cat_feature_names = cat_encoder.get_feature_names_out(cat_cols)
     final_feature_names.extend(cat_feature_names)
-    print("Final feature names:", final_feature_names)
+    if verbose:
+        print("Final feature names:", final_feature_names)
     return df
 
 
