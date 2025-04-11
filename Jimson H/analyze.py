@@ -122,6 +122,10 @@ if __name__ == '__main__':
         sys.exit(1)
 
     # Process the test data
+    # Use a time-based split for splitting the train and test sets
+    train_cutoff_date = pd.Timestamp('2023-06-01')
+    df_test['datetime'] = pd.to_datetime(df_test['datetime'], errors='coerce')
+    df_test = df_test[df_test['datetime'] >= train_cutoff_date].copy()
 
     # If noise injection is requested, add Gaussian noise to each numeric column in the forecast data.
     forecast_cols = ['temperature_2m', 'relative_humidity_2m', 'dew_point_2m',
