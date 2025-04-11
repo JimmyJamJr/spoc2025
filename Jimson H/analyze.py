@@ -79,7 +79,7 @@ def evaluate_model(model, X_test, y_test):
     per_class_acc = cm.diagonal() / cm.sum(axis=1)
     print("Per Class Accuracy:")
     for cls_index, acc in enumerate(per_class_acc):
-        print(f"  Class {cls_index}: {acc:.4f}")
+        print(f"Class {cls_index}: {acc:.4f}")
 
     # Compute F1 Score
     # For binary classification, average="binary" is applicable.
@@ -148,6 +148,12 @@ if __name__ == '__main__':
     # Split test data into X and y
     y_test = df_test["result_num"]
 
+    # Temporary solution: if the wind info at 100m not available (openMeteo historical forecast) then use
+    # the values from 10m
+    if "wind_direction_100m" not in df_test.columns:
+        df_test['wind_speed_100m'] = df_test['wind_speed_10m'].copy()
+        df_test['wind_direction_100m'] = df_test['wind_direction_10m'].copy()
+
     cols_to_keep = ['temperature_2m', 'relative_humidity_2m', 'dew_point_2m',
                     'precipitation', 'snowfall', 'snow_depth', 'weather_code',
                     'pressure_msl', 'surface_pressure', 'cloud_cover', 'cloud_cover_low',
@@ -156,7 +162,6 @@ if __name__ == '__main__':
                     'wind_gusts_10m', 'TEMP_AIR_0K_to_10K', 'TEMP_AIR_10K_to_20K',
                     'TEMP_AIR_20K_to_35K', 'WIND_DIR_0K_to_10K', 'WIND_DIR_10K_to_20K',
                     'WIND_DIR_20K_to_35K', 'MAX_WIND_SPD', 'MAX_WIND_SHEAR']
-
     X_test = df_test[cols_to_keep]
 
     # Process X_test using the util function

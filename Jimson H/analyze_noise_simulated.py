@@ -20,7 +20,7 @@ forecast_error_std = {
     'snow_depth': [0.01, 0.03, 0.05, 0.08, 0.10, 0.15, 0.20, 0.25, 0.28, 0.30, 0.30],
     'pressure_msl': [0.5, 0.7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
     'surface_pressure': [0.5, 0.7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
-    'cloud_cover': [10, 12, 15, 18, 20, 25, 30, 33, 35, 38, 40],
+    'cloud_cover': [10, 12, 15, 18, 20, 25, 30, 323, 35, 38, 40],
     'cloud_cover_low': [10, 12, 15, 18, 20, 25, 30, 33, 35, 38, 40],
     'cloud_cover_mid': [10, 12, 15, 18, 20, 25, 30, 33, 35, 38, 40],
     'cloud_cover_high': [10, 12, 15, 18, 20, 25, 30, 33, 35, 38, 40],
@@ -38,7 +38,6 @@ forecast_error_std = {
 # Snowfall: Evaluation of Ensemble Snowfall Forecasts Using Operationally Used Snow-to-Liquid Ratios in Five Winter Storms (noaa.gov) (truncate at 0)
 # Cloud cover: https://academic.oup.com/mnras/article/428/4/3288/1000251?login=false
 # Wind speed: https://scispace.com/pdf/simulation-of-short-term-wind-speed-forecast-errors-using-a-3hxkqqhni8.pdf#:~:text=%5BPDF%5D%20Simulation%20of%20Short,The%20simulation%20error
-
 
 # Lead times corresponding to the lists above (hours)
 lead_times = [1, 3, 6, 12, 24, 48, 72, 96, 120, 144, 168]
@@ -179,6 +178,12 @@ if __name__ == '__main__':
         # Split test data into X and y
         y_test = df_test["result_num"]
 
+        # Temporary solution: if the wind info at 100m not available (openMeteo historical forecast) then use
+        # the values from 10m
+        if "wind_direction_100m" not in df_test.columns:
+            df_test['wind_speed_100m'] = df_test['wind_speed_10m'].copy()
+            df_test['wind_direction_100m'] = df_test['wind_direction_10m'].copy()
+
         cols_to_keep = ['temperature_2m', 'relative_humidity_2m', 'dew_point_2m',
                         'precipitation', 'snowfall', 'snow_depth', 'weather_code',
                         'pressure_msl', 'surface_pressure', 'cloud_cover', 'cloud_cover_low',
@@ -228,7 +233,7 @@ if __name__ == '__main__':
 
     plt.xlabel('Forecast Noise Estimated at Lead Time (hr)', color="#8E6F3E", fontweight='bold')
     # plt.title(f'Evaluation Metrics vs. Noise Level for {args.model.split("/")[-1]}', color="#8E6F3E", fontweight='bold', fontsize=16)
-    plt.title(f'Evaluation Metrics vs. Noise (Using Lead Time Estimation) for XGB', color="#8E6F3E", fontweight='bold',
+    plt.title(f'Evaluation Metrics vs. Noise (Using Lead Time Estimation) for LGBM', color="#8E6F3E", fontweight='bold',
               fontsize=16)
     plt.legend()
     plt.grid(True)

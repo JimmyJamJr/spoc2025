@@ -47,7 +47,7 @@ def process_ua_data(data: pd.DataFrame, location_name: str = "", fill_missing_da
 
     # Keep only the columns we need from the data
     to_keep = ['DATETIME', 'HGT', 'TEMP_AIR', 'WIND_LVL_DIR', 'WIND_LVL_SPD']
-    data = data[to_keep]
+    data = data[to_keep].copy()
 
     if verbose:
         print(f"UA starting shape: {data.shape}")
@@ -289,13 +289,304 @@ def process_prediction_data(df: pd.DataFrame, verbose = False) -> pd.DataFrame:
     return df
 
 
+def process_launch_data(launch_file, expand_delay_and_scrub=True, verbose=False):
+    launch_df = pd.read_csv(launch_file)
+
+    if verbose:
+        print(f"Launches before processing: {launch_df.shape}")
+
+    # Remove unneeded columns
+    launch_df = launch_df[["Range", "windowOpen", "scheduledT0", "adjustedT0", "actualT0", "actualScrub", "windowClose", "result", "resultCause"]]
+    # Remove rows with missing results
+    launch_df = launch_df[launch_df["result"].notna()]
+    # Remove landings
+    launch_df = launch_df[launch_df['result'] != 'LANDING ON TIME']
+    # Remove scrubs due to non-weather factors
+    launch_df = launch_df[~((launch_df['result'] == "SCRUB") & (launch_df['resultCause'] != "WEATHER"))]
+    launch_df = launch_df.reset_index(drop=True)
+    if verbose:
+        print(f"Launches after removals: {launch_df.shape}")
+
+    # Add result_num
+    def result_num(row):
+        if row['result'] == 'LAUNCH ON TIME':
+            return 1
+        elif row['result'] == 'LAUNCH FOLLOWING DELAY':
+            if row['resultCause'] != 'WEATHER':
+                return 1
+            else:
+                return 0
+        elif row['result'] == 'SCRUB':
+            return 0
+        else:
+            return None
+
+    launch_df['result_num'] = launch_df.apply(result_num, axis = 1)
+
+    # Convert all datetime cols into datetime objects
+    for col in ["windowOpen", "scheduledT0", "adjustedT0", "actualT0", "actualScrub", "windowClose"]:
+        launch_df[col] = pd.to_datetime(launch_df[col], format='%Y-%m-%dT%H:%M:%S', errors='coerce')
+
+    # If expand delay and scrubs options enabled, add hourly no-go launches
+    if expand_delay_and_scrub:
+        if verbose:
+            print("Before expansion: ", launch_df.shape)
+        value_counts = launch_df["result"].value_counts()
+        scrub_cnt = value_counts.get("SCRUB", 0)
+        delay_cnt = value_counts.get("LAUNCH FOLLOWING DELAY", 0)
+        if verbose:
+            print(f"scrub count: {scrub_cnt}, delay count: {delay_cnt}")
+
+        expanded_rows = []
+
+        for i, row in launch_df.iterrows():
+
+            if pd.isna(row['windowClose']):
+                new_row = row.copy()
+                new_row['datetime'] = row['scheduledT0']
+                expanded_rows.append(new_row)
+
+            elif row['result'] == 'SCRUB':
+                times = pd.date_range(start=row['scheduledT0'], end=row['windowClose'], freq='h')
+                for hour in times:
+                    new_row = row.copy()
+                    new_row['datetime'] = hour
+                    new_row['result_num'] = 0
+                    expanded_rows.append(new_row)
+
+            elif row['result'] == 'LAUNCH FOLLOWING DELAY' and row['resultCause'] == 'WEATHER':
+                launch_time = row['scheduledT0'] if pd.isna(row['actualT0']) else row['actualT0']
+
+                times = pd.date_range(start=row['scheduledT0'], end=launch_time, freq='h')[:-1]
+
+                for hour in times:
+                    new_row = row.copy()
+                    new_row['datetime'] = hour
+                    new_row['result_num'] = 0
+                    expanded_rows.append(new_row)
+                last_row = row.copy()
+                last_row['datetime'] = launch_time
+                last_row['result_num'] = 1
+                expanded_rows.append(last_row)
+
+            else:
+                new_row = row.copy()
+                new_row['datetime'] = row['scheduledT0']
+                expanded_rows.append(new_row)
+
+
+        expanded_df = pd.DataFrame(expanded_rows)
+        expanded_df = expanded_df.reset_index(drop=True)
+        if verbose:
+            print("After expansion: ", expanded_df.shape)
+
+        # Make sure all launches in the original df are in the expanded
+        missing = launch_df[~launch_df['scheduledT0'].isin(expanded_df['scheduledT0'])]
+        if verbose:
+            print("Missing: ", len(missing))
+
+        launch_df = expanded_df
+
+    start_date = launch_df['datetime'].min().normalize()
+    end_date = launch_df['datetime'].max().normalize()
+    if verbose:
+        print(f"Launch data go from {start_date} to {end_date}")
+
+    # Move datetime to the left of the columns
+    cols = launch_df.columns.tolist()
+    launch_df = launch_df[[cols[-1]] + cols[:-1]]
+    return launch_df
+
+def process_weather_data(historical_file, forecast_file, verbose = False):
+    # Read in the historical weather and forecast data
+    weather_df = pd.read_csv(historical_file)
+    forecast_df = pd.read_csv(forecast_file)
+
+    # Combine date and time into datetime for both datasets
+    weather_df.insert(0, "datetime", pd.to_datetime(weather_df['date_only'] + ' ' + weather_df['time_only'], format='%Y-%m-%d %H:%M:%S'))
+    weather_df.drop(['date_only', 'time_only'], axis=1, inplace=True)
+    # forecast_df.insert(0, "datetime", pd.to_datetime(forecast_df["date"], format='%Y-%m-%dT%H:%M'))
+
+    if "date" in forecast_df.columns:
+        forecast_df.insert(0, "datetime", pd.to_datetime(forecast_df["date"]))
+        forecast_df.drop(['date'], axis=1, inplace=True)
+    elif "time" in forecast_df.columns:
+        forecast_df.insert(0, "datetime", pd.to_datetime(forecast_df["time"]))
+        forecast_df.drop(['time'], axis=1, inplace=True)
+    else:
+        print("ERROR: No time column in forecast data")
+
+
+    # Sort forecast df by datetime
+    forecast_df.sort_values(by='datetime', inplace=True)
+
+    # Remove units for the forecasted data column names
+    forecast_df.columns = [col_name.split(" ")[0] for col_name in forecast_df.columns]
+
+    # # to keep
+    # to_keep = ["datetime", "temperature_2m", "wind_gusts_10m", "cloud_cover", "cloud_cover_low", "cloud_cover_high", "cloud_cover_mid", "relative_humidity_2m", "weather_code", "pressure_msl"]
+
+    # Only keep the weather columns that exist in both the forecasted and historical data
+    common_cols = forecast_df.columns.intersection(weather_df.columns)
+    if verbose:
+        print(f"Cols that exist in weather and historical data: {common_cols}")
+    weather_df = weather_df[common_cols]
+    forecast_df = forecast_df[common_cols]
+
+    # weather_df = weather_df[to_keep]
+    # forecast_df = forecast_df[to_keep]
+
+    # Check the start and end date of both the weather and launch data
+    start_date = weather_df['datetime'].min().normalize()
+    end_date = weather_df['datetime'].max().normalize()
+    if verbose:
+        print(f"Weather data go from {start_date} to {end_date}")
+    start_date = forecast_df['datetime'].min().normalize()
+    end_date = forecast_df['datetime'].max().normalize()
+    if verbose:
+        print(f"Forecast data go from {start_date} to {end_date}")
+
+    return weather_df, forecast_df
+
+
 '''
 Function for opening UA data from a csv file provided by the weather squadron. 
 Used to create the UA dataset for training. Returns a pandas database with all data in the file.
 '''
-def create_training_data(ua_csv_paths: list, weather_csv_paths) -> pd.DataFrame:
-    pass
+def create_training_data(ua_csv_paths: list,
+                         weather_csv_paths: list,
+                         forecast_csv_paths: list,
+                         launch_csv: str,
+                         verbose = False,
+                         train_ua_lead = 1,
+                         test_ua_lead = 1,
+                         out_file_prefix = ""):
+    # Read launch csv
+    launch_df = process_launch_data(launch_csv)
+
+    # Separate eastern and western launches
+    launch_er_df = launch_df[launch_df['Range'] == 'ER'].copy()
+    launch_wr_df = launch_df[launch_df['Range'] == 'WR'].copy()
+    launch_er_df.reset_index(drop=True, inplace=True)
+    launch_wr_df.reset_index(drop=True, inplace=True)
+
+    start_date = launch_er_df['datetime'].min().normalize()
+    end_date = launch_er_df['datetime'].max().normalize()
+    if verbose:
+        print(f"West launch data go from {start_date} to {end_date}")
+
+    start_date = launch_er_df['datetime'].min().normalize()
+    end_date = launch_er_df['datetime'].max().normalize()
+    if verbose:
+        print(f"East launch data go from {start_date} to {end_date}")
+
+    # Read weather historical and forecast data
+    # Read in open-medio weather data
+    if verbose:
+        print(f"Process weather and historical weather data for ER")
+    weather_er_df, forecast_er_df = process_weather_data(
+        historical_file=weather_csv_paths[1],
+        forecast_file=forecast_csv_paths[1])
+    if verbose:
+        print(f"Process weather and historical weather data for WR")
+    weather_wr_df, forecast_wr_df = process_weather_data(
+        historical_file=weather_csv_paths[0],
+        forecast_file=forecast_csv_paths[0])
+
+    # Read in ua data
+    ua_er_df = pd.read_csv(ua_csv_paths[1], skiprows=7)
+    ua_wr_df = pd.read_csv(ua_csv_paths[0], skiprows=7)
+
+    ua_er_df = process_ua_data(ua_er_df, fill_missing_days=True)
+    ua_wr_df = process_ua_data(ua_wr_df, fill_missing_days=True)
+
+    # Calculate additional attributes such as wind shear from UA data (in place)
+    add_upper_air_conditions(ua_er_df)
+    add_upper_air_conditions(ua_wr_df)
+
+    # Remove all launches outside of ua time range
+    er_ua_start = ua_er_df['datetime'].min().normalize()
+    er_ua_end = ua_er_df['datetime'].max().normalize()
+    mask = (launch_er_df['datetime'] >= er_ua_start) & (launch_er_df['datetime'] <= er_ua_end)
+    launch_er_df = launch_er_df.loc[mask]
+    wr_ua_start = ua_wr_df['datetime'].min().normalize()
+    wr_ua_end = ua_wr_df['datetime'].max().normalize()
+    mask = (launch_wr_df['datetime'] >= wr_ua_start) & (launch_wr_df['datetime'] <= wr_ua_end)
+    launch_wr_df = launch_wr_df.loc[mask]
+
+    # Sort all dfs by datetime
+    for df in [launch_er_df, launch_wr_df, weather_er_df, weather_wr_df, ua_er_df, ua_wr_df]:
+        df.sort_values("datetime", inplace=True)
+        df.reset_index(drop=True, inplace=True)
+
+    # Merge launch with weather data to form the training set
+    wr_train_df = pd.merge_asof(launch_wr_df, weather_wr_df, on="datetime", by=None, direction="nearest")
+    er_train_df = pd.merge_asof(launch_er_df, weather_er_df, on="datetime", by=None, direction="nearest")
+
+    # For test set, first remove all launches outside of forecast data range, then merge with launch
+    er_forecast_start = forecast_er_df['datetime'].min()
+    er_forecast_end = forecast_er_df['datetime'].max()
+    mask = (launch_er_df['datetime'] >= er_forecast_start) & (launch_er_df['datetime'] <= er_forecast_end)
+    launch_er_df = launch_er_df.loc[mask]
+
+    wr_forecast_start = forecast_wr_df['datetime'].min()
+    wr_forecast_end = forecast_wr_df['datetime'].max()
+    mask = (launch_wr_df['datetime'] >= wr_forecast_start) & (launch_wr_df['datetime'] <= wr_forecast_end)
+    launch_wr_df = launch_wr_df.loc[mask]
+
+    wr_test_df = pd.merge_asof(launch_wr_df, forecast_wr_df, on="datetime", by=None, direction="nearest")
+    er_test_df = pd.merge_asof(launch_er_df, forecast_er_df, on="datetime", by=None, direction="nearest")
+
+    # Merge launch with ua data with a certain forecast lead time to create the test set
+    wr_train_df['prev_date'] = wr_train_df['datetime'] - pd.Timedelta(days=train_ua_lead)
+    er_train_df['prev_date'] = er_train_df['datetime'] - pd.Timedelta(days=train_ua_lead)
+    wr_train_df = pd.merge_asof(wr_train_df, ua_wr_df, left_on='prev_date', right_on='datetime', direction='backward',
+                                suffixes=('', '_ua'))
+    er_train_df = pd.merge_asof(er_train_df, ua_er_df, left_on='prev_date', right_on='datetime', direction='backward',
+                                suffixes=('', '_ua'))
+    train_df = pd.concat([wr_train_df, er_train_df]).sort_values(["Range", "datetime"], ignore_index=True)
+    train_df.drop(["prev_date", "datetime_ua"], axis=1, inplace=True)
+    if verbose:
+        print(f"After merge between launch and ua: {train_df.shape}")
+
+    wr_test_df['prev_date'] = wr_test_df['datetime'] - pd.Timedelta(days=test_ua_lead)
+    er_test_df['prev_date'] = er_test_df['datetime'] - pd.Timedelta(days=test_ua_lead)
+    er_test_df = pd.merge_asof(er_test_df, ua_er_df, left_on='prev_date', right_on='datetime', direction='backward',
+                               suffixes=('', '_ua'))
+    wr_test_df = pd.merge_asof(wr_test_df, ua_wr_df, left_on='prev_date', right_on='datetime', direction='backward',
+                               suffixes=('', '_ua'))
+    test_df = pd.concat([wr_test_df, er_test_df]).sort_values(["Range", "datetime"], ignore_index=True)
+    test_df.drop(["prev_date", "datetime_ua"], axis=1, inplace=True)
+
+    if out_file_prefix != "":
+        # Save the combined train/test dfs to file
+        train_df.to_csv(f'{out_file_prefix}_train.csv', index=False)
+        test_df.to_csv(f'{out_file_prefix}_test.csv', index=False)
+
+    # Print out some info about the final combined df
+    if verbose:
+        print(f"Final combined cols: {train_df.columns.values}")
+        train_nogo_count = (train_df['result_num'] == 0).sum()
+        print(f"no-go count in train set: {train_nogo_count}")
+        test_nogo_count = (test_df['result_num'] == 0).sum()
+        print(f"no-go count in test set: {test_nogo_count}")
+
+        print(f"Final train set shape: {train_df.shape}")
+        print(f"Final test set shape: {test_df.shape}")
+
+    return train_df, test_df
+
 
 if __name__ == "__main__":
-    prediction_data = get_prediction_data(datetime(2025, 3, 28, 12, 30), LaunchSite.KVBG)
-    print(prediction_data.columns)
+    train, test = create_training_data(
+        ua_csv_paths=["../../Datasets/SAR_14171_UA_KVBG.csv", "../../Datasets/SAR_14171_UA_KXMR.csv"],
+        weather_csv_paths=["../../Datasets/allparams_vandenburg_1988-2024.csv", "../../Datasets/allparams_cape_canaveral_1988-2024.csv"],
+        forecast_csv_paths=["../../Datasets/meteo_forecast_vanden.csv", "../../Datasets/meteo_forecast_cape.csv"],
+        launch_csv="../../Datasets/attempts_launch_combined.csv",
+        verbose=False,
+        train_ua_lead=1,
+        test_ua_lead=1,
+        out_file_prefix=""
+    )
+
+    print(train.head(10))

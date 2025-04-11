@@ -155,6 +155,12 @@ if __name__ == '__main__':
         # Split test data into X and y
         y_test = df_test["result_num"]
 
+        # Temporary solution: if the wind info at 100m not available (openMeteo historical forecast) then use
+        # the values from 10m
+        if "wind_direction_100m" not in df_test.columns:
+            df_test['wind_speed_100m'] = df_test['wind_speed_10m'].copy()
+            df_test['wind_direction_100m'] = df_test['wind_direction_10m'].copy()
+
         cols_to_keep = ['temperature_2m', 'relative_humidity_2m', 'dew_point_2m',
                         'precipitation', 'snowfall', 'snow_depth', 'weather_code',
                         'pressure_msl', 'surface_pressure', 'cloud_cover', 'cloud_cover_low',
@@ -194,7 +200,7 @@ if __name__ == '__main__':
 
     plt.xlabel('Forecast Noise Fraction (# std dev)', color="#8E6F3E", fontweight='bold')
     # plt.title(f'Evaluation Metrics vs. Noise Level for {args.model.split("/")[-1]}', color="#8E6F3E", fontweight='bold', fontsize=16)
-    plt.title(f'Evaluation Metrics vs. Noise Level for DNN', color="#8E6F3E", fontweight='bold',
+    plt.title(f'Evaluation Metrics vs. Noise Level for LGBM', color="#8E6F3E", fontweight='bold',
               fontsize=16)
     plt.legend()
     plt.grid(True)
