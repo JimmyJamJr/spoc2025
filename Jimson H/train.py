@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+import pickle
 
 # TensorFlow/Keras
 import tensorflow as tf
@@ -13,26 +14,21 @@ from keras.callbacks import EarlyStopping, ReduceLROnPlateau
 from keras.metrics import Metric
 import keras_tuner as kt
 
-# AutoGluon
-from autogluon.tabular import TabularDataset, TabularPredictor
-
 # XGBoost
 from xgboost import XGBClassifier
 
 # LightGBM
 from lightgbm import LGBMClassifier
 
-# CatBoost
-from catboost import CatBoostClassifier
-
 # SKLearn
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, FunctionTransformer
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
-from sklearn.metrics import accuracy_score, balanced_accuracy_score, roc_auc_score, f1_score, confusion_matrix
+from sklearn.metrics import accuracy_score, balanced_accuracy_score, roc_auc_score, f1_score, confusion_matrix, \
+    make_scorer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.model_selection import learning_curve, train_test_split
+from sklearn.model_selection import learning_curve, train_test_split, StratifiedKFold, GridSearchCV
 from sklearn import utils
 
 #ctgan
@@ -316,12 +312,12 @@ def tune_dnn_model(X_train, y_train, X_val, y_val):
         # Tune the number of layers (2 to 4 layers)
         for i in range(hp.Int("num_layers", 2, 7)):
             # Tune number of units in each layer (e.g., 32 to 256 in steps of 32)
-            units = hp.Int(f"units_{i}", min_value=32, max_value=256, step=32)
+            units = hp.Int(f"units_{i}", min_value=32, max_value=256, step=16)
             # Tune L2 regularization factor
-            l2_reg = hp.Float("l2_reg", min_value=1e-4, max_value=1e-2, sampling="LOG")
+            l2_reg = hp.Float("l2_reg", min_value=1e-4, max_value=2e-2, sampling="LOG")
             model.add(Dense(units, activation='relu', kernel_regularizer=regularizers.l2(l2_reg)))
             # Tune dropout rate in each layer
-            dropout_rate = hp.Float(f"dropout_{i}", min_value=0.1, max_value=0.5, step=0.1)
+            dropout_rate = hp.Float(f"dropout_{i}", min_value=0.1, max_value=0.6, step=0.1)
             model.add(Dropout(dropout_rate))
         model.add(Dense(1, activation='sigmoid'))
         # Tune the learning rate for Adam optimizer
@@ -329,6 +325,7 @@ def tune_dnn_model(X_train, y_train, X_val, y_val):
         model.compile(optimizer=tf.keras.optimizers.Adam(learning_rate),
                       loss='binary_crossentropy',
                       metrics=[BalancedAccuracy()])
+        hp.Choice("batch_size", values=[16, 32, 64, 128])
         return model
 
     tuner = kt.Hyperband(
@@ -340,35 +337,136 @@ def tune_dnn_model(X_train, y_train, X_val, y_val):
         project_name='dnn_tuning'
     )
 
-    stop_early = tf.keras.callbacks.EarlyStopping(monitor='val_loss', patience=10)
-
-    tuner.search(X_train, y_train, epochs=100, validation_data=(X_val, y_val),
-                 callbacks=[tf.keras.callbacks.EarlyStopping(monitor='val_loss', patience=10),
+    class_weight_dict = compute_class_weights(y_train)
+    tuner.search(X_train, y_train, epochs=100, validation_data=(X_val, y_val), class_weight=class_weight_dict,
+                 callbacks=[tf.keras.callbacks.EarlyStopping(monitor='val_loss', patience=20, restore_best_weights=True),
                             tf.keras.callbacks.ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=5)])
 
+    # Retrieve the best model and its hyperparameters.
+    best_hp = tuner.get_best_hyperparameters(num_trials=1)[0]
     best_model = tuner.get_best_models(num_models=1)[0]
+    best_batch_size = best_hp.get("batch_size")
+
+    print("Best hyperparameters:")
+    print(best_hp.values)
     return best_model
 
+# -------------------------------
+# Custom Balanced Accuracy Scorer for GridSearchCV
+# -------------------------------
+def custom_balanced_accuracy(y_true, y_pred):
+    return balanced_accuracy_score(y_true, y_pred)
+
+balanced_acc_scorer = make_scorer(custom_balanced_accuracy)
+
+# -------------------------------
+# Nested Cross‑Validation for XGBoost
+# -------------------------------
+def nested_cv_xgboost(X, y, param_grid, scoring, outer_splits=5, inner_splits=5):
+    outer_cv = StratifiedKFold(n_splits=outer_splits, shuffle=True, random_state=42)
+    outer_scores = []
+    best_params_list = []
+    for train_idx, valid_idx in outer_cv.split(X, y):
+        X_train_fold, X_valid_fold = X[train_idx], X[valid_idx]
+        y_train_fold, y_valid_fold = y[train_idx], y[valid_idx]
+        inner_cv = StratifiedKFold(n_splits=inner_splits, shuffle=True, random_state=42)
+        scale_pw = sum(y_train_fold==0) / sum(y_train_fold==1)
+        xgb_model = XGBClassifier(random_state=0, objective='binary:logistic', n_jobs=-1,
+                                   scale_pos_weight=scale_pw)
+        gs = GridSearchCV(estimator=xgb_model, param_grid=param_grid, cv=inner_cv,
+                          scoring=scoring, n_jobs=-1, verbose=2)
+        gs.fit(X_train_fold, y_train_fold)
+        best_params_list.append(gs.best_params_)
+        best_model = gs.best_estimator_
+        fold_score = balanced_accuracy_score(y_valid_fold, best_model.predict(X_valid_fold))
+        outer_scores.append(fold_score)
+    print("Nested CV Balanced Accuracy per fold:", outer_scores)
+    print("Mean Nested CV Balanced Accuracy:", np.mean(outer_scores))
+    return best_params_list, outer_scores
 
 def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner):
 
     if model_name == "xgb" or model_name == "xgboost":
-        scale_pos_weight = sum(y_train == 0) / sum(y_train == 1)
-        xgb_parameters = {'objective': 'binary:logistic', 'base_score': None, 'booster': None, 'callbacks': None, 'colsample_bylevel': None, 'colsample_bynode': None, 'colsample_bytree': 0.5, 'device': None, 'early_stopping_rounds': None, 'enable_categorical': False, 'eval_metric': None, 'feature_types': None, 'feature_weights': None, 'gamma': None, 'grow_policy': None, 'importance_type': None, 'interaction_constraints': None, 'learning_rate': 0.05, 'max_bin': None, 'max_cat_threshold': None, 'max_cat_to_onehot': None, 'max_delta_step': None, 'max_depth': 15, 'max_leaves': None, 'min_child_weight': 1, 'missing': "nan", 'monotone_constraints': None, 'multi_strategy': None, 'n_estimators': 50, 'n_jobs': -1, 'num_parallel_tree': None, 'random_state': 0, 'reg_alpha': 0, 'reg_lambda': 0, 'sampling_method': None, 'scale_pos_weight': 1.0, 'subsample': 0.9, 'tree_method': None, 'validate_parameters': None, 'verbosity': None}
-
-        # model = XGBClassifier(**xgb_parameters)
-        model = XGBClassifier(colsample_bytree=0.5, learning_rate=0.05, max_depth=15,
-                      min_child_weight=1, n_estimators=50, reg_alpha=0, reg_lambda=0,
-                      subsample=0.9, objective='binary:logistic', n_jobs=-1, scale_pos_weight=scale_pos_weight)
         model_type = "sklearn"
+        scale_pos_weight = sum(y_train == 0) / sum(y_train == 1)
+        if use_tuner:
+            xgb_model = XGBClassifier(
+                random_state=0,
+                objective='binary:logistic',
+                n_jobs=-1,
+                scale_pos_weight=scale_pos_weight
+            )
+
+            param_grid = {
+                "n_estimators": [25, 50, 75, 100, 125, 150],
+                "learning_rate": [0.01, 0.05, 0.1],
+                "max_depth": [3, 5, 7, 9],
+                "min_child_weight": [1, 3, 5],
+                "subsample": [0.7, 0.8, 0.9, 1.0],
+                "colsample_bytree": [0.5, 0.6, 0.7],
+                "reg_alpha": [0, 0.01, 0.1, 1],
+                "reg_lambda": [0, 0.01, 0.1, 1]
+            }
+
+
+            # skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+            # grid_search = GridSearchCV(
+            #     estimator=xgb_model,
+            #     param_grid=param_grid,
+            #     cv=skf,
+            #     scoring=balanced_acc_scorer,
+            #     n_jobs=-1,
+            #     verbose=2
+            # )
+            # print("Starting XGBoost GridSearchCV ...")
+            # grid_search.fit(X_train, y_train)
+            # print("Best XGBoost Balanced Accuracy (CV):", grid_search.best_score_)
+            # print("Best XGBoost Parameters:", grid_search.best_params_)
+            # best_model = grid_search.best_estimator_
+
+            # Ensure X_train and y_train are numpy arrays for indexing
+            X_train_np = np.array(X_train)
+            y_train_np = np.array(y_train)
+            best_params_list, outer_scores = nested_cv_xgboost(X_train_np, y_train_np, param_grid, balanced_acc_scorer)
+            # Choose the hyperparameters from the fold with the highest outer score
+            best_index = np.argmax(outer_scores)
+            final_params = best_params_list[best_index]
+            final_params.update({
+                "random_state": 0,
+                "n_jobs": -1,
+                "objective": 'binary:logistic',
+                "scale_pos_weight": scale_pos_weight
+            })
+            print("Final selected hyperparameters from nested CV:", final_params)
+            best_model = XGBClassifier(**final_params)
+            best_model.fit(X_train, y_train)
+
+            with open("xgb_best.pkl", "wb") as f:
+                pickle.dump(best_model, f)
+            y_pred = best_model.predict(X_test)
+            plot_learning_curve(best_model, X_train, y_train, title="XGBoost Learning Curve", cv=5)
+        else:
+            xgb_parameters = {'objective': 'binary:logistic', 'base_score': None, 'booster': None, 'callbacks': None, 'colsample_bylevel': None, 'colsample_bynode': None, 'colsample_bytree': 0.5, 'device': None, 'early_stopping_rounds': None, 'enable_categorical': False, 'eval_metric': None, 'feature_types': None, 'feature_weights': None, 'gamma': None, 'grow_policy': None, 'importance_type': None, 'interaction_constraints': None, 'learning_rate': 0.05, 'max_bin': None, 'max_cat_threshold': None, 'max_cat_to_onehot': None, 'max_delta_step': None, 'max_depth': 15, 'max_leaves': None, 'min_child_weight': 1, 'missing': "nan", 'monotone_constraints': None, 'multi_strategy': None, 'n_estimators': 50, 'n_jobs': -1, 'num_parallel_tree': None, 'random_state': 0, 'reg_alpha': 0, 'reg_lambda': 0, 'sampling_method': None, 'scale_pos_weight': 1.0, 'subsample': 0.9, 'tree_method': None, 'validate_parameters': None, 'verbosity': None}
+
+            # model = XGBClassifier(**xgb_parameters)
+            model = XGBClassifier(colsample_bytree=0.5, learning_rate=0.05, max_depth=15,
+                          min_child_weight=1, n_estimators=50, reg_alpha=0, reg_lambda=0,
+                          subsample=0.9, objective='binary:logistic', n_jobs=-1, scale_pos_weight=scale_pos_weight)
+            model.fit(X_train, y_train)
+            y_pred = model.predict(X_test)
+            plot_learning_curve(model, X_train, y_train, title=f"{model_name.upper()} Learning Curve", cv=5)
 
     elif model_name == "lgbm" or model_name == "lightgbm":
         model = LGBMClassifier(boosting_type='gbdt', colsample_bytree=0.6, learning_rate=0.02,
                max_depth=15, n_estimators=750, num_leaves=30, reg_alpha=0.05,
                reg_lambda=0.1, subsample=0.6)
         model_type = "sklearn"
+        model.fit(X_train, y_train)
+        y_pred = model.predict(X_test)
+        plot_learning_curve(model, X_train, y_train, title=f"{model_name.upper()} Learning Curve", cv=5)
 
     elif model_name == "dnn":
+        model_type = "keras"
         if use_tuner:
             # Reserve a part of training data for validation during tuning (e.g., 20%)
             from sklearn.model_selection import train_test_split
@@ -388,9 +486,8 @@ def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner):
             print("Best DNN model saved as best_dnn_model.h5")
             y_pred_probs = best_model.predict(X_test)
             y_pred = (y_pred_probs > 0.5).astype(int).flatten()
-
+            model = best_model
         else:
-            model_type = "keras"
             input_dim = X_train.shape[1]
             model = build_tf_model(input_dim)
             early_stopping = EarlyStopping(monitor='val_loss', patience=20, restore_best_weights=True)
@@ -420,11 +517,6 @@ def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner):
     else:
         raise ValueError("Invalid model name")
 
-    if model_type == "sklearn":
-        model.fit(X_train, y_train)
-        y_pred = model.predict(X_test)
-        plot_learning_curve(model, X_train, y_train, title=f"{model_name.upper()} Learning Curve", cv=5)
-
     acc = accuracy_score(y_test, y_pred)
     auc = roc_auc_score(y_test, y_pred)
     f1 = f1_score(y_test, y_pred)
@@ -438,9 +530,9 @@ def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner):
     print(f"Balanced Accuracy: {bal_acc:.4f}")
     print(f"Per class acc: {per_class_acc}")
 
-    xgb_hyperparams = model.get_params()
-    print("XGBoost Hyperparameters:")
-    print(xgb_hyperparams)
+    # xgb_hyperparams = model.get_params()
+    # print("XGBoost Hyperparameters:")
+    # print(xgb_hyperparams)
 
 
 def use_ctgan(ct_gan, X_train, y_train):
@@ -495,10 +587,7 @@ def main():
 
 
     # Train and evaluate the selected model
-    if args.model in ["dnn"] and args.tuner:
-        train_model("dnn", X_train, X_test, y_train, y_test, use_tuner=True)
-    else:
-        train_model(args.model, X_train, X_test, y_train, y_test, use_tuner=False)
+    train_model(args.model, X_train, X_test, y_train, y_test, use_tuner=args.tuner)
 
 
 if __name__ == "__main__":
