@@ -9,11 +9,13 @@ import streamlit as st
 import folium
 from streamlit_folium import st_folium
 from datetime import date, timedelta
+import requests
 import openmeteo_requests
 import requests_cache
 import pandas as pd
 from retry_requests import retry
 import os
+import matplotlib.pyplot as plt
 
 # Setup Open-Meteo API client with caching and retry mechanism
 cache_session = requests_cache.CachedSession('.cache', expire_after=3600)
@@ -135,12 +137,121 @@ if responses:
     }
 
     # Extract hourly weather data
-    weather_params = params["hourly"]
-    for i, param in enumerate(weather_params):
-        hourly_data[param] = hourly.Variables(i).ValuesAsNumpy()
+weather_params = params["hourly"]
+hourly_data = {
+    "time": pd.date_range(
+        start=pd.to_datetime(hourly.Time(), unit="s", utc=True),
+        end=pd.to_datetime(hourly.TimeEnd(), unit="s", utc=True),
+        freq=pd.Timedelta(seconds=hourly.Interval()),
+        inclusive="left"
+    )
+}
 
-    hourly_dataframe = pd.DataFrame(data=hourly_data)
-    st.subheader(f"Weather Forecast for {selected_site} on {launch_date}")
-    st.write(hourly_dataframe)
-else:
-    st.error("Failed to fetch weather data. Please try again later.")
+# Extract the data for each selected variable
+for i, param in enumerate(weather_params):
+    try:
+        hourly_data[param] = hourly.Variables(i).ValuesAsNumpy()
+    except Exception as e:
+        st.warning(f"Could not load data for: {param} — {e}")
+
+# Create DataFrame
+hourly_dataframe = pd.DataFrame(data=hourly_data)
+
+# Display it
+st.subheader(f"Weather Forecast for {selected_site} on {launch_date}")
+st.dataframe(hourly_dataframe.head())
+
+#--- Weather Variable Selection ---
+with st.sidebar.expander("Weather Variables", expanded=False):
+    st.markdown("Select the variables you'd like to include in the forecast plot.")
+    
+    weather_options = {
+        "Temperature (2m)": "temperature_2m_previous_day0",
+        "Relative Humidity (2m)": "relative_humidity_2m_previous_day0",
+        "Dew Point (2m)": "dew_point_2m_previous_day0",
+        "Precipitation": "precipitation_previous_day0",
+        "Rain": "rain_previous_day0",
+        "Showers": "showers_previous_day0",
+        "Snowfall": "snowfall_previous_day0",
+        "Weather Code": "weather_code_previous_day0",
+        "Pressure (MSL)": "pressure_msl_previous_day0",
+        "Cloud Cover": "cloud_cover_previous_day0",
+        "Surface Pressure": "surface_pressure_previous_day0",
+        "Wind Speed (10m)": "wind_speed_10m_previous_day0",
+        "Wind Direction (10m)": "wind_direction_10m_previous_day0",
+        "Wind Speed (80m)": "wind_speed_80m_previous_day0",
+        "Wind Speed (120m)": "wind_speed_120m_previous_day0",
+        "Wind Speed (180m)": "wind_speed_180m_previous_day0",
+        "Wind Direction (80m)": "wind_direction_80m_previous_day0",
+        "Wind Direction (120m)": "wind_direction_120m_previous_day0",
+        "Wind Direction (180m)": "wind_direction_180m_previous_day0"
+    }
+
+    selected_labels = []
+    selected_vars = []
+    for label, full_api_var in weather_options.items():
+        if st.checkbox(label, value=("Temperature" in label or "Precipitation" in label), key=label):
+            selected_labels.append(label)
+            selected_vars.append(full_api_var)
+
+latitude, longitude = selected_coords
+api_url = "https://previous-runs-api.open-meteo.com/v1/forecast"
+params = {
+    "latitude": latitude,
+    "longitude": longitude,
+    "hourly": selected_vars,
+    "models": "best_match",
+    "start_date": launch_date.strftime("%Y-%m-%d"),
+    "end_date": launch_date.strftime("%Y-%m-%d"),
+    "timezone": "UTC"
+}
+
+try:
+    response = requests.get(api_url, params=params)
+    response.raise_for_status()
+    data = response.json()
+
+    if "hourly" in data and "time" in data["hourly"]:
+        df = pd.DataFrame(data["hourly"])
+        df["time"] = pd.to_datetime(df["time"])
+        df.set_index("time", inplace=True)
+
+        st.subheader(f"Weather Forecast Plot for {selected_site} on {launch_date}")
+
+        fig, ax = plt.subplots(figsize=(34, 16))  # Bigger chart
+        plotted = 0
+
+        for label, var in zip(selected_labels, selected_vars):
+            base_var = var.replace("_previous_day0", "")
+            if base_var in df.columns:
+                ax.plot(df.index, df[base_var], label=label, linewidth=2)
+                plotted += 1
+            else:
+                st.warning(f"Variable `{label}` not in API response")
+
+        if plotted > 0:
+            ax.set_title("Weather Forecast Over 24Hrs", fontsize=34)
+            ax.set_xlabel("Time (UTC)", fontsize=30)
+            ax.set_ylabel("Value", fontsize=30)
+            ax.tick_params(axis='both', labelsize=26)
+            ax.legend(fontsize=26)
+            ax.grid(True)
+            st.pyplot(fig)
+        else:
+            st.error("No selected variables could be plotted.")
+    else:
+        st.warning("No hourly data returned for this site/date.")
+except Exception as e:
+    st.error(f"API error: {e}")
+# Color of the Background
+st.markdown(
+    """
+    <style>
+    [data-testid="stSidebar"] {
+        background-color: #CFB991;
+        color: white;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)

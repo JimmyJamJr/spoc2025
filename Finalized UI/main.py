@@ -24,7 +24,7 @@ st.markdown(
 
 st.write("Use the sidebar to navigate between pages.")
 
-st.image("Delta2.jpg" width=40)
+st.image("Delta2.jpg", width=40)
 
-st.sidebar.success("Start with Location Picker!")
+
 
