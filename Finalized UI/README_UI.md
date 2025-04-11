@@ -30,7 +30,7 @@ Ensure you have **Python 3.8+** installed.
 1. Clone the repository:
    ```sh
    git clone https://github.com/SpocTDM/spoc2025.git
-   cd spoc2025/UI\ Team/UI\ Design/
+   cd spoc2025/Finalized\ UI/
    ```
 2. Install dependencies:
    ```sh
@@ -38,7 +38,7 @@ Ensure you have **Python 3.8+** installed.
    ```
 3. Run the application:
    ```sh
-   streamlit run UI_test.py
+   streamlit run main.py
    ```
 
 ## Usage
