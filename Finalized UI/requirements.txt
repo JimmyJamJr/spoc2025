@@ -2,6 +2,11 @@ streamlit
 folium
 streamlit-folium
 pandas
+numpy
+matplotlib
 requests-cache
 openmeteo_requests
 retry-requests
+scikit-learn
+keras
+tensorflow
