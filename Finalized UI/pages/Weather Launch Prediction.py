@@ -35,25 +35,23 @@ script_dir = os.path.dirname(os.path.abspath(__file__))
 finalized_ui_dir = os.path.abspath(os.path.join(script_dir, ".."))
 
 # Build the path to the CSV in 'data' folder
-csv_path = os.path.join(finalized_ui_dir, "data", "adversary_sites_with_closest_stations.csv")
+csv_path = os.path.join(finalized_ui_dir, "data", "adversary_sites.csv")
 
 # Check if CSV exists
 if not os.path.exists(csv_path):
-    st.error(f"CSV file 'adversary_sites_with_closest_stations.csv' not found at: {csv_path}")
+    st.error(f"CSV file 'adversary_sites.csv' not found at: {csv_path}")
     st.stop()
 
 # Load the CSV
-launch_df = pd.read_csv(csv_path)
-
-
-launch_df = pd.read_csv(csv_path)  # Expects columns: country, latitude, longitude, site_name
+adversarial_df = pd.read_csv(csv_path)
+adversarial_df = pd.read_csv(csv_path)  # Expects columns: country, latitude, longitude, site_name
 
 # Country Selection
-countries = sorted(launch_df['Country'].unique())
+countries = sorted(adversarial_df['Country'].unique())
 country = st.sidebar.radio("Select a Country", countries)
 
 # Filter launch sites by selected country
-country_sites = launch_df[launch_df['Country'] == country]
+country_sites = adversarial_df[adversarial_df['Country'] == country]
 
 # Auto-fill logic variables
 clicked_site = None
@@ -82,6 +80,10 @@ if map_data and map_data.get("last_object_clicked"):
     for _, row in country_sites.iterrows():
         if abs(row['LAT'] - click_lat) < 0.01 and abs(row['LON'] - click_lon) < 0.01:
             clicked_site = row['Site']
+            print(f"clicked site: {clicked_site}")
+            st.session_state.selected_country = row['Country']
+            st.session_state.selected_site = row['Site']
+            st.success(f"Selected launch site: {st.session_state.selected_site}, {st.session_state.selected_country}", icon=":material/check:")
             break
 
 # Select box and update only if no click happened

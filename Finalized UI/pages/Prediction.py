@@ -7,6 +7,8 @@ import io
 import os
 import pickle
 import sklearn
+import folium
+from streamlit_folium import st_folium
 
 from keras.models import load_model
 from datetime import datetime, timezone, timedelta
@@ -60,161 +62,80 @@ if "prediction_range" not in st.session_state:
 # Find all model files
 models_folder = st.session_state.model_dir if "model_dir" in st.session_state else "./models"
 model_files = [f for f in os.listdir(models_folder) if f.endswith(".keras") or f.endswith(".h5") or f.endswith(".pkl")]
-
 if not model_files:
-    st.warning("No model files found in the models folder.")
-else:
-    selected_location = st.selectbox("Select a launch site", ["KVBG", "KXMR"])
+    st.error("No model files found in the models folder.")
 
-    # # Button to load the selected model
-    # if st.button("Load selected model"):
-    #     model_path = os.path.join(models_folder, selected_model)
-    #     try:
-    #         if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
-    #             # Load Keras model
-    #             st.session_state.loaded_model = load_model(model_path)
-    #         elif selected_model.endswith(".pkl"):
-    #             # Load scikit-learn model
-    #             with open(model_path, "rb") as f:
-    #                 st.session_state.loaded_model = pickle.load(f)
-    #
-    #         st.session_state.model_message = f"Model Loaded: {selected_model}"
-    #
-    #         # Optionally display a Keras model summary if it's a Keras file
-    #         # if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
-    #         #     stream = io.StringIO()
-    #         #     st.session_state.loaded_model.summary(print_fn=lambda x: stream.write(x + "\n"))
-    #         #     model_summary = stream.getvalue()
-    #         #     st.text_area("Model Summary", model_summary, height=400)
-    #
-    #     except Exception as e:
-    #         st.error(f"Error loading model: {e}")
-    #
-    # # Display the model loaded message if it exists
-    # if st.session_state.model_message:
-    #     st.success(st.session_state.model_message)
-    #
-    #     st.subheader("Enter Time and Location for Prediction")
-    #     st.session_state.datetime_val = st.text_input("Prediction Time (utc):", value=st.session_state.datetime_val)
-    #
-    #     # Check if the time passed in is a valid datetime
-    #     try:
-    #         datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
-    #     except ValueError:
-    #         st.session_state.datetime_val = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-    #         st.rerun()
-    #
-    #     selected_location = st.selectbox("Select a location", ["KVBG", "KXMR"])
-    #
-    #     st.session_state.prediction_range = st.text_input("Enter Prediction Range:", value=1)
-    #     get_data_pressed = st.button("Get Data")
-    #     data_placeholder = st.empty()
-    #
-    #     # Button to trigger data retrieval or processing
-    #     if get_data_pressed:
-    #         data_list = []
-    #         processed_data_list = []
-    #
-    #         data_placeholder.text("Fetching prediction data...")
-    #         initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
-    #         request_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-    #
-    #         # Iterate through all the hours starting from the initial prediction time
-    #         for hour_offset in range(int(st.session_state.prediction_range)):
-    #             current_time = initial_time + timedelta(hours = hour_offset)
-    #
-    #             data_placeholder.text(f"Fetching prediction data for hour {hour_offset}...")
-    #
-    #             # Fetch data for each hour
-    #             predict_data = data_processor.get_prediction_data(
-    #                 current_time, data_processor.LaunchSite[selected_location]
-    #             )
-    #
-    #             # Process the prediction data
-    #             predict_data_processed = data_processor.process_prediction_data(predict_data.copy())
-    #             # Add the prediction data for that hour into the list
-    #             processed_data_list.append(predict_data_processed)
-    #
-    #             # Add original data df to data_list for printing (add time)
-    #             predict_data.insert(0, "datetime", current_time)
-    #             data_list.append(predict_data)
-    #
-    #         st.write(f"Using UA data from: {request_time} (utc)")
-    #         st.session_state.predict_data = pd.concat(data_list, ignore_index=True)
-    #         st.session_state.predict_data_processed = np.vstack(processed_data_list)
-    #
-    #     # Display prediction data if it exists
-    #     if st.session_state.predict_data is not None:
-    #         with st.container():
-    #             data_placeholder.text("Prediction data:")
-    #             st.dataframe(st.session_state.predict_data)
-    #             st.session_state.predict_data_processed = data_processor.process_prediction_data(st.session_state.predict_data.copy())
-    #
-    #         if st.button("Predict"):
-    #             if st.session_state.loaded_model is None:
-    #                 st.error("No model loaded. Please load a model first.")
-    #             elif st.session_state.predict_data is None:
-    #                 st.error("No prediction data. Please get data first.")
-    #             else:
-    #                 # Decide how to make predictions based on model type
-    #                 if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
-    #                     # Keras model predicts probability with .predict()
-    #                     prediction = st.session_state.loaded_model.predict(
-    #                         st.session_state.predict_data_processed
-    #                     )
-    #                     probs = [float(prediction[i][0]) for i in range(len(prediction))]
-    #                 else:
-    #                     # scikit-learn model
-    #                     model = st.session_state.loaded_model
-    #                     # If it is a classifier that supports predict_proba:
-    #                     if hasattr(model, "predict_proba"):
-    #                         prediction_proba = model.predict_proba(st.session_state.predict_data_processed)
-    #                         # Probability of the positive class is usually the second column
-    #                         probs = [float(prediction_proba[i][1]) for i in range(len(prediction_proba))]
-    #                     else:
-    #                         # Fallback to predict() - but note this might return classes if it's a classifier
-    #                         # or numeric values if it's a regression. Adjust as needed for your use case.
-    #                         pred = model.predict(st.session_state.predict_data_processed)
-    #                         probs = [float(pred[i]) for i in range(len(pred))]
-    #
-    #
-    #                 st.write("Predicted probabilities:")
-    #                 initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
-    #                 pred_times = []
-    #                 pred_probs = []
-    #                 for i, prob in enumerate(probs):
-    #                     current_time = (initial_time + timedelta(hours=i)).strftime("%Y-%m-%d %H:%M:%S")
-    #                     pred_times.append(current_time)
-    #                     pred_probs.append(prob)
-    #
-    #                     # st.write(f"{prob:.4f}")
-    #                     if prob > 0.5:
-    #                         st.success(f"Launch prob: {prob:.4f}. Model predicts that conditions are good for launch at {current_time}")
-    #                     else:
-    #                         st.error(f"Launch prob: {prob:.4f}. Model predicts that conditions are not good for launch at {current_time}")
-    #
-    #                 # Plot the predicted launch prob over time in a line plot
-    #                 df = pd.DataFrame({"Time": pred_times, "Predicted Prob": pred_probs})
-    #                 df.set_index("Time", inplace=True)
-    #
-    #                 # Create figure
-    #                 fig, ax = plt.subplots()
-    #                 ax.plot(pred_times, pred_probs, marker="o", linestyle="-", color="#CFB991")
-    #                 plt.xticks(rotation=45, ha="right", fontsize=8)
-    #                 ax.set_title(f"Predicted Launch Probability at {selected_location}")
-    #                 ax.set_xlabel("Time")
-    #                 ax.set_ylabel("Probability")
-    #                 plt.tight_layout()
-    #                 ax.set_ylim(bottom=0, top=1)
-    #
-    #                 # Display the figure in Streamlit
-    #                 st.pyplot(fig)
-    #
-    #                 st.button("Preemptive Nuclear Strike", disabled=True)
-    #
-    #         if st.button("Reset"):
-    #             st.session_state.clear()
-    #             st.rerun()
+# Read launch sites from file
+try:
+    friendly_sites_df = pd.read_csv("data/friendly_sites.csv")
+except FileNotFoundError as e:
+    st.error(str(e))
+    raise FileNotFoundError("Error: 'data/friendly_sites.csv' not found. Please ensure the file exists at the specified path.") from e
+try:
+    adversary_sites_df = pd.read_csv("data/adversary_sites.csv")
+except FileNotFoundError as e:
+    st.error(str(e))
+    raise FileNotFoundError("Error: 'data/adversary_sites.csv' not found. Please ensure the file exists at the specified path.") from e
+
+countries = pd.concat([friendly_sites_df["Country"], adversary_sites_df["Country"]]).unique()
+friendly_countries = friendly_sites_df["Country"].unique()
+adversary_countries = adversary_sites_df["Country"].unique()
+
+# Get the launch sites of the currently selected country
+# Default to USA if no country selected
+if "selected_country" not in st.session_state:
+    st.session_state.selected_country = friendly_countries[0]
+else:
+    print("selected country: ", st.session_state.selected_country)
+if st.session_state.selected_country in friendly_countries:
+    selected_country_sites = friendly_sites_df[friendly_sites_df["Country"] == st.session_state.selected_country]["Site"]
+else:
+    selected_country_sites = adversary_sites_df[adversary_sites_df["Country"] == st.session_state.selected_country]["Site"]
+if "selected_site" not in st.session_state:
+    st.session_state.selected_site = selected_country_sites[0]
+
+col1, col2 = st.columns(2)
+with col1:
+    def country_select_callback():
+        # st.session_state.selected_country = selected
+        if st.session_state.selected_country in friendly_countries:
+            selected_country_sites = \
+            friendly_sites_df[friendly_sites_df["Country"] == st.session_state.selected_country]["Site"]
+        else:
+            selected_country_sites = \
+            adversary_sites_df[adversary_sites_df["Country"] == st.session_state.selected_country]["Site"]
+        st.session_state.selected_site = list(selected_country_sites)[0]
+
+    default_index = list(countries).index(st.session_state.selected_country)
+    st.selectbox("Select Country", countries, key="selected_country", index=default_index, on_change=country_select_callback)
+
+with col2:
+    default_index = list(selected_country_sites).index(st.session_state.selected_site)
+    st.selectbox("Select a launch site", selected_country_sites, index=default_index, key="selected_site")
+
+with st.expander("Launch Site Info"):
+    # st.write("Launch Site Info")
+    if st.session_state.selected_country in friendly_countries:
+        type = "Friendly"
+        country = st.session_state.selected_country
+        lat = friendly_sites_df[friendly_sites_df["Site"] == st.session_state.selected_site][
+            "LAT"].squeeze()
+        lon = friendly_sites_df[friendly_sites_df["Site"] == st.session_state.selected_site][
+            "LON"].squeeze()
+    else:
+        type = "Adversary"
+        country = st.session_state.selected_country
+        lat = adversary_sites_df[adversary_sites_df["Site"] == st.session_state.selected_site][
+            "LAT"].squeeze()
+        lon = adversary_sites_df[adversary_sites_df["Site"] == st.session_state.selected_site][
+            "LON"].squeeze()
+    st.write(f"***{st.session_state.selected_site}***")
+    st.write("Country: ", country)
+    st.write("Country Type: ", type)
+    st.write(f"Lat: {lat:.4f}, Lon: {lon:.4f}")
+    map = folium.Map(location=[lat, lon], zoom_start=4)
+    folium.Marker([lat, lon]).add_to(map)
+    st_folium(map, width=700, height=300)
 
 
     

@@ -5,6 +5,8 @@ from bs4 import BeautifulSoup
 from datetime import datetime, timedelta, timezone
 import time
 
+import data_processor
+
 """
 Given a <pre> block containing UA data, extract the data and return a DataFrame.
 """
@@ -117,8 +119,43 @@ def scrape_UA_data(request_time, station):
 
     return df, observation_time
 
+
+def estimate_UA_data(request_time, historical_csv):
+    ua_df = pd.read_csv(historical_csv)
+    ua_df.rename(columns={'YYYYMMDDHHmmss': 'DATETIME'}, inplace=True)
+    columns_to_keep = ['DATETIME', 'HGT', 'TEMP_AIR', 'WIND_LVL_DIR', 'WIND_LVL_SPD']
+    ua_df = ua_df[columns_to_keep]
+    ua_df = data_processor.process_ua_data(ua_df, historical_csv, True, True)
+    data_processor.add_upper_air_conditions(ua_df, True)
+
+    # Extract month and day from the request_time
+    target_month = request_time.month
+    target_day = request_time.day
+
+    # Filter historical ua for the same day of the month
+    matching_rows = ua_df[(ua_df['datetime'].dt.month == target_month) & (ua_df['datetime'].dt.day == target_day)]
+
+    if matching_rows.empty:
+        print(f"No data available for {request_time.strftime('%Y-%m-%d')}")
+        return None
+
+    # Calculate the mean for all numeric columns.
+    averages = matching_rows.mean(numeric_only=True)
+    variances = matching_rows.var(numeric_only=True)
+
+    # Create a new DataFrame row that uses the request_time for the datetime column.
+    result = averages.to_frame().T
+    result.insert(0, 'datetime', request_time.strftime('%Y-%m-%d %H:%M:%S'))
+
+    variance_row = variances.to_frame().T
+    return result, variance_row
+
+
 if __name__ == "__main__":
     request_time = datetime.now(timezone.utc)
-    df, observation_time = scrape_UA_data(request_time, 74794)
-    print(f"Observation time: {observation_time}")
-    print(df.head(10))
+    # df, observation_time = scrape_UA_data(request_time, 74794)
+    # print(f"Observation time: {observation_time}")
+    # print(df.head(10))
+    estimated, var = estimate_UA_data(request_time, "../../Datasets/ICAO_ZLJQ_UA_Data.csv")
+    print(estimated)
+    print(var)

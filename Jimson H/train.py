@@ -375,7 +375,7 @@ def nested_cv_xgboost(X, y, param_grid, scoring, outer_splits=5, inner_splits=5)
         xgb_model = XGBClassifier(random_state=0, objective='binary:logistic', n_jobs=-1,
                                    scale_pos_weight=scale_pw)
         gs = GridSearchCV(estimator=xgb_model, param_grid=param_grid, cv=inner_cv,
-                          scoring=scoring, n_jobs=-1, verbose=2)
+                          scoring=scoring, n_jobs=-1, verbose=1)
         gs.fit(X_train_fold, y_train_fold)
         best_params_list.append(gs.best_params_)
         best_model = gs.best_estimator_
@@ -400,7 +400,7 @@ def nested_cv_lgbm(X, y, param_grid, scoring, outer_splits=5, inner_splits=5):
                                     min_split_gain=0,
                                     random_state=0)
         gs = GridSearchCV(estimator=lgbm_model, param_grid=param_grid, cv=inner_cv,
-                          scoring=scoring, n_jobs=-1, verbose=2)
+                          scoring=scoring, n_jobs=-1, verbose=1)
         gs.fit(X_train_fold, y_train_fold)
         best_params_list.append(gs.best_params_)
         best_model = gs.best_estimator_
@@ -412,13 +412,13 @@ def nested_cv_lgbm(X, y, param_grid, scoring, outer_splits=5, inner_splits=5):
 
 def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner, X_val = None, y_val = None):
     if model_name == "xgb" or model_name == "xgboost":
-        from sklearn.preprocessing import LabelEncoder
-        le = LabelEncoder()
-        y_train = le.fit_transform(y_train)
-
         model_type = "sklearn"
         scale_pos_weight = sum(y_train == 0) / sum(y_train == 1)
         if use_tuner:
+            from sklearn.preprocessing import LabelEncoder
+            le = LabelEncoder()
+            y_train = le.fit_transform(y_train)
+            y_val = le.transform(y_val)
             xgb_model = XGBClassifier(
                 random_state=0,
                 objective='binary:logistic',
@@ -427,48 +427,53 @@ def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner, X_val =
             )
 
             param_grid = {
-                "n_estimators": [50, 75, 100],
-                "learning_rate": [0.05, 0.1, 0.15],
-                "max_depth": [5, 7, 9, 11],
-                "min_child_weight": [1, 2, 3],
-                "subsample": [0.8, 0.9, 1.0],
-                "colsample_bytree": [0.6, 0.7, 0.8],
-                "reg_alpha": [0.01, 0.1, 0.3],
-                "reg_lambda": [0, 0.01, 0.1]
+                "n_estimators": [50, 75, 100, 125],
+                "learning_rate": [0.05, 0.1, 0.15, 0.2],
+                "max_depth": [9, 11, 13],
+                "min_child_weight": [0, 1],
+                "subsample": [0.9, 1.0],
+                "colsample_bytree": [0.4, 0.5, 0.6],
+                "reg_alpha": [0, 0.01, 0.1, 0.3],
+                "reg_lambda": [0, 0.01, 0.02]
             }
 
+            X_combined = np.concatenate([X_train, X_val], axis=0)
+            y_combined = np.concatenate([y_train, y_val], axis=0)
 
+            test_fold = np.concatenate([np.full(len(X_train), -1), np.zeros(len(X_val))])
+            from sklearn.model_selection import PredefinedSplit
+            ps = PredefinedSplit(test_fold)
             # skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-            # grid_search = GridSearchCV(
-            #     estimator=xgb_model,
-            #     param_grid=param_grid,
-            #     cv=skf,
-            #     scoring=balanced_acc_scorer,
-            #     n_jobs=-1,
-            #     verbose=2
-            # )
-            # print("Starting XGBoost GridSearchCV ...")
-            # grid_search.fit(X_train, y_train)
-            # print("Best XGBoost Balanced Accuracy (CV):", grid_search.best_score_)
-            # print("Best XGBoost Parameters:", grid_search.best_params_)
-            # best_model = grid_search.best_estimator_
+            grid_search = GridSearchCV(
+                estimator=xgb_model,
+                param_grid=param_grid,
+                cv=ps,
+                scoring=balanced_acc_scorer,
+                n_jobs=-1,
+                verbose=2
+            )
+            print("Starting XGBoost GridSearchCV ...")
+            grid_search.fit(X_combined, y_combined)
+            print("Best XGBoost Balanced Accuracy (CV):", grid_search.best_score_)
+            print("Best XGBoost Parameters:", grid_search.best_params_)
+            best_model = grid_search.best_estimator_
 
-            # Ensure X_train and y_train are numpy arrays for indexing
-            X_train_np = np.array(X_train)
-            y_train_np = np.array(y_train)
-            best_params_list, outer_scores = nested_cv_xgboost(X_train_np, y_train_np, param_grid, balanced_acc_scorer)
-            # Choose the hyperparameters from the fold with the highest outer score
-            best_index = np.argmax(outer_scores)
-            final_params = best_params_list[best_index]
-            final_params.update({
-                "random_state": 0,
-                "n_jobs": -1,
-                "objective": 'binary:logistic',
-                "scale_pos_weight": scale_pos_weight
-            })
-            print("Final selected hyperparameters from nested CV:", final_params)
-            best_model = XGBClassifier(**final_params)
-            best_model.fit(X_train, y_train)
+            # # Ensure X_train and y_train are numpy arrays for indexing
+            # # X_train_np = np.array(X_train)
+            # # y_train_np = np.array(y_train)
+            # best_params_list, outer_scores = nested_cv_xgboost(X_train, y_train, param_grid, balanced_acc_scorer)
+            # # Choose the hyperparameters from the fold with the highest outer score
+            # best_index = np.argmax(outer_scores)
+            # final_params = best_params_list[best_index]
+            # final_params.update({
+            #     "random_state": 0,
+            #     "n_jobs": -1,
+            #     "objective": 'binary:logistic',
+            #     "scale_pos_weight": scale_pos_weight
+            # })
+            # print("Final selected hyperparameters from nested CV:", final_params)
+            # best_model = XGBClassifier(**final_params)
+            # best_model.fit(X_train, y_train)
 
             with open("xgb_best.pkl", "wb") as f:
                 pickle.dump(best_model, f)
@@ -636,11 +641,11 @@ def main():
 
     # Read and preprocess data
     X_train, X_test, y_train, y_test = read_train_test_data(args.train, args.test)
-    use_ctgan(args.ctgan, X_train, y_train)
+    use_ctgan(args.ctgan, X_train, y_train, 150)
     X_train, X_test, y_train, y_test = preprocess_data(X_train, X_test, y_train, y_test)
 
     X_val, y_val = None, None
-    if args.model == "dnn" and args.tuner:
+    if args.model in ["dnn", "xgb"] and args.tuner:
         # Reserve a part of training data for validation during tuning (e.g., 20%)
         X_train, X_val, y_train, y_val = train_test_split(
             X_train, y_train, test_size=0.2, random_state=42

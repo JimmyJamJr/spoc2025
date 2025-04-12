@@ -113,7 +113,7 @@ else:
             st.session_state.datetime_val = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
             st.rerun()
 
-        selected_location = st.selectbox("Select a location", ["KVBG", "KXMR"])
+        selected_location = st.selectbox("Select a location", ["KVBG", "KXMR", "ZLJQ"])
 
         st.session_state.prediction_range = st.text_input("Enter Prediction Range:", value=1)
         get_data_pressed = st.button("Get Data")
