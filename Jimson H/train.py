@@ -30,6 +30,7 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, roc_auc_sco
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.model_selection import learning_curve, train_test_split, StratifiedKFold, GridSearchCV
 from sklearn import utils
+from sklearn.model_selection import train_test_split
 
 #ctgan
 from sdv.metadata import Metadata
@@ -384,9 +385,37 @@ def nested_cv_xgboost(X, y, param_grid, scoring, outer_splits=5, inner_splits=5)
     print("Mean Nested CV Balanced Accuracy:", np.mean(outer_scores))
     return best_params_list, outer_scores
 
-def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner):
+def nested_cv_lgbm(X, y, param_grid, scoring, outer_splits=5, inner_splits=5):
+    outer_cv = StratifiedKFold(n_splits=outer_splits, shuffle=True, random_state=42)
+    outer_scores = []
+    best_params_list = []
+    for train_idx, valid_idx in outer_cv.split(X, y):
+        X_train_fold, X_valid_fold = X[train_idx], X[valid_idx]
+        y_train_fold, y_valid_fold = y[train_idx], y[valid_idx]
+        inner_cv = StratifiedKFold(n_splits=inner_splits, shuffle=True, random_state=42)
+        scale_pw = sum(y_train_fold==0) / sum(y_train_fold==1)
+        lgbm_model = LGBMClassifier(subsample_for_bin=200000,
+                                    class_weight='balanced',
+                                    min_child_weight=1,
+                                    min_split_gain=0,
+                                    random_state=0)
+        gs = GridSearchCV(estimator=lgbm_model, param_grid=param_grid, cv=inner_cv,
+                          scoring=scoring, n_jobs=-1, verbose=2)
+        gs.fit(X_train_fold, y_train_fold)
+        best_params_list.append(gs.best_params_)
+        best_model = gs.best_estimator_
+        fold_score = balanced_accuracy_score(y_valid_fold, best_model.predict(X_valid_fold))
+        outer_scores.append(fold_score)
+    print("Nested CV Balanced Accuracy per fold:", outer_scores)
+    print("Mean Nested CV Balanced Accuracy:", np.mean(outer_scores))
+    return best_params_list, outer_scores
 
+def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner, X_val = None, y_val = None):
     if model_name == "xgb" or model_name == "xgboost":
+        from sklearn.preprocessing import LabelEncoder
+        le = LabelEncoder()
+        y_train = le.fit_transform(y_train)
+
         model_type = "sklearn"
         scale_pos_weight = sum(y_train == 0) / sum(y_train == 1)
         if use_tuner:
@@ -398,14 +427,14 @@ def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner):
             )
 
             param_grid = {
-                "n_estimators": [25, 50, 75, 100, 125, 150],
-                "learning_rate": [0.01, 0.05, 0.1],
-                "max_depth": [3, 5, 7, 9],
-                "min_child_weight": [1, 3, 5],
-                "subsample": [0.7, 0.8, 0.9, 1.0],
-                "colsample_bytree": [0.5, 0.6, 0.7],
-                "reg_alpha": [0, 0.01, 0.1, 1],
-                "reg_lambda": [0, 0.01, 0.1, 1]
+                "n_estimators": [50, 75, 100],
+                "learning_rate": [0.05, 0.1, 0.15],
+                "max_depth": [5, 7, 9, 11],
+                "min_child_weight": [1, 2, 3],
+                "subsample": [0.8, 0.9, 1.0],
+                "colsample_bytree": [0.6, 0.7, 0.8],
+                "reg_alpha": [0.01, 0.1, 0.3],
+                "reg_lambda": [0, 0.01, 0.1]
             }
 
 
@@ -457,24 +486,56 @@ def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner):
             plot_learning_curve(model, X_train, y_train, title=f"{model_name.upper()} Learning Curve", cv=5)
 
     elif model_name == "lgbm" or model_name == "lightgbm":
-        model = LGBMClassifier(boosting_type='gbdt', colsample_bytree=0.6, learning_rate=0.02,
-               max_depth=15, n_estimators=750, num_leaves=30, reg_alpha=0.05,
-               reg_lambda=0.1, subsample=0.6)
         model_type = "sklearn"
-        model.fit(X_train, y_train)
-        y_pred = model.predict(X_test)
-        plot_learning_curve(model, X_train, y_train, title=f"{model_name.upper()} Learning Curve", cv=5)
+        if use_tuner:
+            lgbm_model = LGBMClassifier(
+                subsample_for_bin=200000,
+                class_weight='balanced',
+                min_child_weight=1,
+                min_split_gain=0,
+                random_state=0
+            )
+
+            param_grid = {
+                "n_estimators": [25, 50, 75, 100, 125, 150],
+                "learning_rate": [0.01, 0.05, 0.1],
+                "max_depth": [3, 5, 7, 9],
+                "min_child_weight": [1, 3, 5],
+                "subsample": [0.7, 0.8, 0.9, 1.0],
+                "colsample_bytree": [0.5, 0.6, 0.7],
+                "reg_alpha": [0, 0.01, 0.1, 1],
+                "reg_lambda": [0, 0.01, 0.1, 1]
+            }
+
+            best_params_list, outer_scores = nested_cv_lgbm(X_train, y_train, param_grid, balanced_acc_scorer)
+            # Choose the hyperparameters from the fold with the highest outer score
+            best_index = np.argmax(outer_scores)
+            final_params = best_params_list[best_index]
+            final_params.update({
+                "random_state": 0,
+                "n_jobs": -1,
+            })
+            print("Final selected hyperparameters from nested CV:", final_params)
+            best_model = LGBMClassifier(**final_params)
+            best_model.fit(X_train, y_train)
+
+            with open("lgbm_best.pkl", "wb") as f:
+                pickle.dump(best_model, f)
+            y_pred = best_model.predict(X_test)
+            plot_learning_curve(best_model, X_train, y_train, title="LGBM Learning Curve", cv=5)
+        else:
+            model = LGBMClassifier(boosting_type='gbdt', colsample_bytree=0.6, learning_rate=0.02,
+                   max_depth=15, n_estimators=750, num_leaves=30, reg_alpha=0.05,
+                   reg_lambda=0.1, subsample=0.6)
+            model.fit(X_train, y_train)
+            y_pred = model.predict(X_test)
+            plot_learning_curve(model, X_train, y_train, title=f"{model_name.upper()} Learning Curve", cv=5)
 
     elif model_name == "dnn":
         model_type = "keras"
         if use_tuner:
-            # Reserve a part of training data for validation during tuning (e.g., 20%)
-            from sklearn.model_selection import train_test_split
-            X_train_tune, X_val, y_train_tune, y_val = train_test_split(
-                X_train, y_train, test_size=0.2, random_state=42
-            )
             print("Running KerasTuner search for the best DNN model...")
-            best_model = tune_dnn_model(X_train_tune, y_train_tune, X_val, y_val)
+            best_model = tune_dnn_model(X_train, y_train, X_val, y_val)
             # Optionally, fine-tune further on the full training set
             class_weight_dict = compute_class_weights(y_train)
             best_model.fit(X_train, y_train, epochs=50, batch_size=16,
@@ -530,19 +591,14 @@ def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner):
     print(f"Balanced Accuracy: {bal_acc:.4f}")
     print(f"Per class acc: {per_class_acc}")
 
-    # xgb_hyperparams = model.get_params()
-    # print("XGBoost Hyperparameters:")
-    # print(xgb_hyperparams)
 
-
-def use_ctgan(ct_gan, X_train, y_train):
-    ctgan_samples = 300
+def use_ctgan(ct_gan, X_train, y_train, ctgan_samples = 300):
     if ct_gan:
         print(f"Generating {ctgan_samples} CTGAN synthetic samples")
 
         df_recombined = pd.concat([X_train, y_train], axis=1)
         metadata = Metadata.detect_from_dataframe(data=df_recombined, table_name="weather_launch")
-        synthesizer = CTGANSynthesizer(metadata)
+        synthesizer = CTGANSynthesizer(metadata, epochs=300, batch_size=20, verbose=True)
         synthesizer.fit(df_recombined)
         synthetic_data = synthesizer.sample(num_rows=ctgan_samples)
 
@@ -582,12 +638,20 @@ def main():
     X_train, X_test, y_train, y_test = read_train_test_data(args.train, args.test)
     use_ctgan(args.ctgan, X_train, y_train)
     X_train, X_test, y_train, y_test = preprocess_data(X_train, X_test, y_train, y_test)
+
+    X_val, y_val = None, None
+    if args.model == "dnn" and args.tuner:
+        # Reserve a part of training data for validation during tuning (e.g., 20%)
+        X_train, X_val, y_train, y_val = train_test_split(
+            X_train, y_train, test_size=0.2, random_state=42
+        )
+
     # Apply rebalancer if provided
     X_train, y_train = apply_rebalancer(args.rebalancer, X_train, y_train)
 
 
     # Train and evaluate the selected model
-    train_model(args.model, X_train, X_test, y_train, y_test, use_tuner=args.tuner)
+    train_model(args.model, X_train, X_test, y_train, y_test, use_tuner=args.tuner, X_val=X_val, y_val=y_val)
 
 
 if __name__ == "__main__":
