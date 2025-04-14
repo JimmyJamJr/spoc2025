@@ -45,6 +45,21 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+
+# Function for returning a dictionary of the format code: file_path
+# for each adversarial launch site given the directory
+def gather_adversarial_ua(dir_path: str) -> dict:
+    file_dict = {}
+    # Find all csv files in dir
+    for file_name in os.listdir(dir_path):
+        if file_name.endswith(".csv"):
+            # Names are in the form SAR_14210_UA_{code}.csv
+            parts = file_name.split("_")
+            code = parts[3].split(".")[0]
+            file_path = os.path.join(dir_path, file_name)
+            file_dict[code] = file_path
+    return file_dict
+
 # Initialize session state variables if not already set
 if "loaded_model" not in st.session_state:
     st.session_state.loaded_model = None
@@ -57,7 +72,10 @@ if "model_message" not in st.session_state:
 if "datetime_val" not in st.session_state:
     st.session_state.datetime_val = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 if "prediction_range" not in st.session_state:
-    st.session_state.prediction_range = None
+    st.session_state.prediction_range = 1
+
+if "date_time" not in st.session_state:
+    st.session_state.date_time = datetime.now(timezone.utc)
 
 # Find all model files
 models_folder = st.session_state.model_dir if "model_dir" in st.session_state else "./models"
@@ -80,6 +98,10 @@ except FileNotFoundError as e:
 countries = pd.concat([friendly_sites_df["Country"], adversary_sites_df["Country"]]).unique()
 friendly_countries = friendly_sites_df["Country"].unique()
 adversary_countries = adversary_sites_df["Country"].unique()
+
+# Read the adversarial UA data from file
+adversarial_ua_dict = gather_adversarial_ua("data/adversarial_ua/")
+print(adversarial_ua_dict)
 
 # Get the launch sites of the currently selected country
 # Default to USA if no country selected
@@ -136,6 +158,173 @@ with st.expander("Launch Site Info"):
     map = folium.Map(location=[lat, lon], zoom_start=4)
     folium.Marker([lat, lon]).add_to(map)
     st_folium(map, width=700, height=300)
+
+# Multi-select box to select models for prediction
+st.multiselect("Select Prediction Model(s)", model_files, key = "selected_models")
+# TODO: Support multiple models
+if len(st.session_state.selected_models) > 1:
+    st.error("Prediction from multiple models not supported")
+
+col1, col2 = st.columns(2)
+with col1:
+    day = st.date_input("Enter Prediction Date (UTC):", st.session_state.date_time.date())
+with col2:
+    time = st.text_input("Time (HH:MM):", st.session_state.date_time.strftime("%H:%M"))
+
+    # Check if the time passed in is a valid time
+    try:
+        time = datetime.strptime(time, "%H:%M").time()
+        date_time = datetime.combine(day, time)
+        st.session_state.datetime = date_time
+        st.session_state.datetime_val = date_time.strftime("%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        st.session_state.date_time = datetime.combine(day,  datetime.now(timezone.utc).time())
+        st.session_state.datetime_val = st.session_state.date_time.strftime("%Y-%m-%d %H:%M:%S")
+        st.rerun()
+
+# Current time hint
+st.write(f"**Current time is:** *{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')}*")
+
+# Textbox for prediction range
+st.number_input("Enter Prediction Range:", value = 1, min_value = 1, step = 1, key="prediction_range")
+
+# Display text for prediction range
+start_datetime = st.session_state.date_time
+end_datetime = start_datetime + timedelta(hours=st.session_state.prediction_range)
+st.write(f"Prediction will go from *{start_datetime.strftime('%Y-%m-%d %H:%M')}* "
+         f"to *{end_datetime.strftime('%Y-%m-%d %H:%M')}*")
+
+# Predict button, disabled if no models selected
+if st.button("Predict", disabled = not len(st.session_state.selected_models)):
+    # Load selected model(s)
+    with st.status("Getting predictions..."):
+        selected_model = st.session_state.selected_models[0]
+        st.write("Loading selected model files...")
+        model_path = os.path.join(models_folder, selected_model)
+        try:
+            if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
+                # Load Keras model
+                st.session_state.loaded_model = load_model(model_path)
+            elif selected_model.endswith(".pkl"):
+                # Load scikit-learn model
+                with open(model_path, "rb") as f:
+                    st.session_state.loaded_model = pickle.load(f)
+        except Exception as e:
+            st.error(f"Error loading model: {e}")
+        st.write(f"Model {selected_model} loaded...")
+
+        data_list = []
+        processed_data_list = []
+
+        st.write("Fetching prediction data...")
+        initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
+        request_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+        # Iterate through all the hours starting from the initial prediction time
+        for hour_offset in range(int(st.session_state.prediction_range)):
+            current_time = initial_time + timedelta(hours=hour_offset)
+
+            st.write(f"Fetching prediction data for {current_time.strftime('%Y-%m-%d %H:%M')}...")
+
+            # Fetch data for each hour
+            selected_site = st.session_state.selected_site
+            country = st.session_state.selected_country
+
+            if country in friendly_countries:
+                lat = friendly_sites_df[friendly_sites_df["Site"] == st.session_state.selected_site][
+                    "LAT"].squeeze()
+                lon = friendly_sites_df[friendly_sites_df["Site"] == st.session_state.selected_site][
+                    "LON"].squeeze()
+                station_num = friendly_sites_df[friendly_sites_df["Site"] == st.session_state.selected_site][
+                    "station_num"].squeeze()
+                predict_data = data_processor.get_prediction_data(
+                    current_time, selected_site, station_num, lat, lon, False
+                )
+            else:
+                lat = adversary_sites_df[adversary_sites_df["Site"] == st.session_state.selected_site][
+                    "LAT"].squeeze()
+                lon = adversary_sites_df[adversary_sites_df["Site"] == st.session_state.selected_site][
+                    "LON"].squeeze()
+                station_num = adversary_sites_df[adversary_sites_df["Site"] == st.session_state.selected_site][
+                    "closest_station_id"].squeeze()
+                adversary_csv = adversarial_ua_dict[station_num]
+                predict_data = data_processor.get_prediction_data(
+                    current_time, selected_site, adversary_csv, lat, lon, False, True
+                )
+
+            # Process the prediction data
+            predict_data_processed = data_processor.process_prediction_data(predict_data.copy())
+            # Add the prediction data for that hour into the list
+            processed_data_list.append(predict_data_processed)
+
+            # Add original data df to data_list for printing (add time)
+            predict_data.insert(0, "datetime", current_time)
+            data_list.append(predict_data)
+
+        st.write(f"Using UA data from: {request_time} (utc)")
+        st.session_state.predict_data = pd.concat(data_list, ignore_index=True)
+        st.session_state.predict_data_processed = np.vstack(processed_data_list)
+        st.write(f"Prediction data processed...")
+        st.write(f"Getting model predictions...")
+        # Decide how to make predictions based on model type
+        if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
+            # Keras model predicts probability with .predict()
+            prediction = st.session_state.loaded_model.predict(
+                st.session_state.predict_data_processed
+            )
+            probs = [float(prediction[i][0]) for i in range(len(prediction))]
+        else:
+            # scikit-learn model
+            model = st.session_state.loaded_model
+            # If it is a classifier that supports predict_proba:
+            if hasattr(model, "predict_proba"):
+                prediction_proba = model.predict_proba(st.session_state.predict_data_processed)
+                # Probability of the positive class is usually the second column
+                probs = [float(prediction_proba[i][1]) for i in range(len(prediction_proba))]
+            else:
+                # Fallback to predict() - but note this might return classes if it's a classifier
+                # or numeric values if it's a regression. Adjust as needed for your use case.
+                pred = model.predict(st.session_state.predict_data_processed)
+                probs = [float(pred[i]) for i in range(len(pred))]
+
+    if country not in friendly_countries:
+        st.warning("Using estimated UA conditions for adversarial launch site")
+
+    with st.expander("Predicted probabilities"):
+        initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
+        pred_times = []
+        pred_probs = []
+        for i, prob in enumerate(probs):
+            current_time = (initial_time + timedelta(hours=i)).strftime("%Y-%m-%d %H:%M:%S")
+            pred_times.append(current_time)
+            pred_probs.append(prob)
+
+            # st.write(f"{prob:.4f}")
+            if prob > 0.5:
+                st.success(f"Launch prob: {prob:.4f}. Model predicts that conditions are good for launch at {current_time}")
+            else:
+                st.error(
+                    f"Launch prob: {prob:.4f}. Model predicts that conditions are not good for launch at {current_time}")
+
+    # Plot the predicted launch prob over time in a line plot
+    df = pd.DataFrame({"Time": pred_times, "Predicted Prob": pred_probs})
+    df.set_index("Time", inplace=True)
+
+    # Create figure
+    fig, ax = plt.subplots()
+    ax.plot(pred_times, pred_probs, marker="o", linestyle="-", color="#CFB991")
+    plt.xticks(rotation=45, ha="right", fontsize=8)
+    ax.set_title(f"Predicted Launch Probability at {st.session_state.selected_site}")
+    ax.set_xlabel("Time")
+    ax.set_ylabel("Success Probability")
+    plt.tight_layout()
+    ax.set_ylim(bottom=0, top=1)
+
+    # Display the figure in Streamlit
+    st.pyplot(fig)
+
+
+
 
 
     

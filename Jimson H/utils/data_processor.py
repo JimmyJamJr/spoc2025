@@ -219,14 +219,14 @@ def add_upper_air_conditions(ua_data: pd.DataFrame, verbose = False) -> None:
 Given a time and location, return a dataframe with the attributes needed for getting a prediction
 by getting the latest upper air data and combining it with the Open-Meteo forecast weather data.
 '''
-def get_prediction_data(prediction_time: datetime, launch_site: LaunchSite, verbose = False) -> pd.DataFrame:
+def get_prediction_data(prediction_time: datetime, station_name, station_num, lat, lon, verbose = False) -> pd.DataFrame:
     request_time = datetime.now(timezone.utc)
-    predict_ua, _ = ua_scrapper.scrape_UA_data(request_time, launch_site.station_id)
-    ua_table = process_ua_data(predict_ua, launch_site.name)
+    predict_ua, _ = ua_scrapper.scrape_UA_data(request_time, station_num)
+    ua_table = process_ua_data(predict_ua, station_name)
 
     add_upper_air_conditions(ua_table)
 
-    predict_forecast = forecast_requester.request_forecast(prediction_time, launch_site.latitude, launch_site.longitude)
+    predict_forecast = forecast_requester.request_forecast(prediction_time, lat, lon)
 
     df = pd.DataFrame([predict_forecast])
     for col, value in ua_table.items():
