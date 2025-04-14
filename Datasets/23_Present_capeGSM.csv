@@ -1,6 +1,3 @@
-latitude,longitude,elevation,utc_offset_seconds,timezone,timezone_abbreviation
-28.5,-80.5,2.0,0,GMT,GMT
-
 time,temperature_2m (°C),relative_humidity_2m (%),apparent_temperature (°C),dew_point_2m (°C),precipitation_probability (undefined),precipitation (mm),rain (mm),showers (mm),snowfall (cm),snow_depth (undefined),cloud_cover_high (%),cloud_cover_mid (%),cloud_cover_low (%),cloud_cover (%),surface_pressure (hPa),pressure_msl (hPa),weather_code (wmo code),wind_speed_10m (km/h),wind_speed_80m (undefined),wind_speed_120m (undefined),wind_speed_180m (undefined),wind_direction_10m (°),wind_direction_80m (undefined),wind_direction_120m (undefined),wind_direction_180m (undefined),wind_gusts_10m (undefined),temperature_80m (undefined),temperature_120m (undefined),temperature_180m (undefined),cape (undefined),visibility (undefined),evapotranspiration (undefined),et0_fao_evapotranspiration (mm),vapour_pressure_deficit (kPa),freezing_level_height (undefined)
 2023-01-01T00:00,23.4,88,26.2,21.3,NaN,0.30,0.30,0.00,0.00,NaN,51,14,12,54,1018.8,1019.0,51,12.2,NaN,NaN,NaN,161,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,0.35,NaN
 2023-01-01T01:00,23.2,89,26.2,21.3,NaN,0.90,0.90,0.00,0.00,NaN,51,14,15,55,1018.7,1018.9,53,11.3,NaN,NaN,NaN,163,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,0.31,NaN
