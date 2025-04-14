@@ -4,9 +4,13 @@ streamlit-folium
 pandas
 numpy
 matplotlib
+requests
+beautifulsoup4
 requests-cache
 openmeteo_requests
 retry-requests
 scikit-learn
+joblib
 keras
 tensorflow
+ray
