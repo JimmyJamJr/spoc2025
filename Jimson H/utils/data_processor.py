@@ -3,8 +3,8 @@ import numpy as np
 
 import joblib
 
-import ua_scrapper
-import forecast_requester
+from utils import ua_scrapper
+from utils import forecast_requester
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, FunctionTransformer, StandardScaler
 from sklearn.compose import ColumnTransformer

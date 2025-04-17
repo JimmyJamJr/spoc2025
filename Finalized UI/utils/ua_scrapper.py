@@ -122,10 +122,12 @@ def scrape_UA_data(request_time, station):
 
 def estimate_UA_data(request_time, historical_csv):
     ua_df = pd.read_csv(historical_csv, skiprows=7)
+    print("UA: ", ua_df.head(10))
     ua_df.rename(columns={'YYYYMMDDHHmmss': 'DATETIME'}, inplace=True)
     columns_to_keep = ['DATETIME', 'HGT', 'TEMP_AIR', 'WIND_LVL_DIR', 'WIND_LVL_SPD']
     ua_df = ua_df[columns_to_keep]
     ua_df = data_processor.process_ua_data(ua_df, historical_csv, True, True)
+
     data_processor.add_upper_air_conditions(ua_df, True)
 
     # Extract month and day from the request_time

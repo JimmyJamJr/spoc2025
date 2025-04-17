@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 from datetime import datetime, timedelta, timezone
 import time
 
-import data_processor
+from utils import data_processor
 
 """
 Given a <pre> block containing UA data, extract the data and return a DataFrame.
