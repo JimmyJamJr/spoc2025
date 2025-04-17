@@ -4,7 +4,7 @@ import numpy as np
 import joblib
 from ray import state
 
-from utils import ua_scrapper, forecast_requester
+from utils import ua_scrapper, forecast_requester, transformer
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, FunctionTransformer, StandardScaler
 from sklearn.compose import ColumnTransformer
@@ -24,14 +24,14 @@ class LaunchSite(Enum):
         self.longitude = longitude
 
 
-# Function to convert wind direction in degrees to sine and cosine components.
-def angle_transform(X):
-    # X is assumed to be a 2D numpy array with shape (n_samples, 1)
-    radians = np.deg2rad(X.astype(float))
-    sin_component = np.sin(radians)
-    cos_component = np.cos(radians)
-    # Concatenate the sine and cosine features along the second axis.
-    return np.hstack([sin_component, cos_component])
+# # Function to convert wind direction in degrees to sine and cosine components.
+# def angle_transform(X):
+#     # X is assumed to be a 2D numpy array with shape (n_samples, 1)
+#     radians = np.deg2rad(X.astype(float))
+#     sin_component = np.sin(radians)
+#     cos_component = np.cos(radians)
+#     # Concatenate the sine and cosine features along the second axis.
+#     return np.hstack([sin_component, cos_component])
 
 
 ''' 
