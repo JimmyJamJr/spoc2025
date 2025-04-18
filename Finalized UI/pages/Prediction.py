@@ -61,8 +61,8 @@ def gather_adversarial_ua(dir_path: str) -> dict:
     return file_dict
 
 # Initialize session state variables if not already set
-if "loaded_model" not in st.session_state:
-    st.session_state.loaded_model = None
+if "loaded_models" not in st.session_state:
+    st.session_state.loaded_models = None
 if "predict_data" not in st.session_state:
     st.session_state.predict_data = None
 if "predict_data_processed" not in st.session_state:
@@ -163,7 +163,8 @@ with st.expander("Launch Site Info"):
 st.multiselect("Select Prediction Model(s)", model_files, key = "selected_models")
 # TODO: Support multiple models
 if len(st.session_state.selected_models) > 1:
-    st.error("Prediction from multiple models not supported")
+    # st.error("Prediction from multiple models not supported")
+    st.info("Using multiple models")
 
 col1, col2 = st.columns(2)
 with col1:
@@ -198,21 +199,26 @@ st.write(f"Prediction will go from *{start_datetime.strftime('%Y-%m-%d %H:%M')}*
 if st.button("Predict", disabled = not len(st.session_state.selected_models)):
     # Load selected model(s)
     with st.status("Getting predictions..."):
-        selected_model = st.session_state.selected_models[0]
         st.write("Loading selected model files...")
-        model_path = os.path.join(models_folder, selected_model)
-        try:
-            if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
-                # Load Keras model
-                st.session_state.loaded_model = load_model(model_path)
-            elif selected_model.endswith(".pkl"):
-                # Load scikit-learn model
-                with open(model_path, "rb") as f:
-                    st.session_state.loaded_model = pickle.load(f)
-        except Exception as e:
-            st.error(f"Error loading model: {e}")
-        st.write(f"Model {selected_model} loaded...")
+        loaded_models = []
+        for selected_model in st.session_state.selected_models:
+        # selected_model = st.session_state.selected_models[0]
+            model_path = os.path.join(models_folder, selected_model)
+            try:
+                if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
+                    # Load Keras model
+                    loaded_models.append(load_model(model_path))
+                    # st.session_state.loaded_model = load_model(model_path)
+                elif selected_model.endswith(".pkl"):
+                    # Load scikit-learn model
+                    with open(model_path, "rb") as f:
+                        loaded_models.append(pickle.load(f))
+                        # st.session_state.loaded_model = pickle.load(f)
+            except Exception as e:
+                st.error(f"Error loading model: {e}")
+            st.write(f"Model {selected_model} loaded...")
 
+        st.session_state.loaded_models = loaded_models
         data_list = []
         processed_data_list = []
 
@@ -266,26 +272,30 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
         st.session_state.predict_data_processed = np.vstack(processed_data_list)
         st.write(f"Prediction data processed...")
         st.write(f"Getting model predictions...")
-        # Decide how to make predictions based on model type
-        if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
-            # Keras model predicts probability with .predict()
-            prediction = st.session_state.loaded_model.predict(
-                st.session_state.predict_data_processed
-            )
-            probs = [float(prediction[i][0]) for i in range(len(prediction))]
-        else:
-            # scikit-learn model
-            model = st.session_state.loaded_model
-            # If it is a classifier that supports predict_proba:
-            if hasattr(model, "predict_proba"):
-                prediction_proba = model.predict_proba(st.session_state.predict_data_processed)
-                # Probability of the positive class is usually the second column
-                probs = [float(prediction_proba[i][1]) for i in range(len(prediction_proba))]
+
+        model_outputs = {}
+        for selected_model, loaded_model in zip(st.session_state.selected_models, st.session_state.loaded_models):
+            # Decide how to make predictions based on model type
+            if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
+                # Keras model predicts probability with .predict()
+                prediction = loaded_model.predict(
+                    st.session_state.predict_data_processed
+                )
+                probs = [float(prediction[i][0]) for i in range(len(prediction))]
             else:
-                # Fallback to predict() - but note this might return classes if it's a classifier
-                # or numeric values if it's a regression. Adjust as needed for your use case.
-                pred = model.predict(st.session_state.predict_data_processed)
-                probs = [float(pred[i]) for i in range(len(pred))]
+                # scikit-learn model
+                # model = st.session_state.loaded_model
+                # If it is a classifier that supports predict_proba:
+                if hasattr(loaded_model, "predict_proba"):
+                    prediction_proba = loaded_model.predict_proba(st.session_state.predict_data_processed)
+                    # Probability of the positive class is usually the second column
+                    probs = [float(prediction_proba[i][1]) for i in range(len(prediction_proba))]
+                else:
+                    # Fallback to predict() - but note this might return classes if it's a classifier
+                    # or numeric values if it's a regression. Adjust as needed for your use case.
+                    pred = loaded_model.predict(st.session_state.predict_data_processed)
+                    probs = [float(pred[i]) for i in range(len(pred))]
+            model_outputs[selected_model] = probs
 
     if country not in friendly_countries:
         st.warning("Using estimated UA conditions for adversarial launch site")
@@ -294,31 +304,71 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
         initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
         pred_times = []
         pred_probs = []
-        for i, prob in enumerate(probs):
-            current_time = (initial_time + timedelta(hours=i)).strftime("%Y-%m-%d %H:%M")
-            pred_times.append(current_time)
-            pred_probs.append(prob)
+        if len(st.session_state.selected_models) == 1:
+            probs = model_outputs[st.session_state.selected_models[0]]
+            for i, prob in enumerate(probs):
+                current_time = (initial_time + timedelta(hours=i)).strftime("%Y-%m-%d %H:%M")
+                pred_times.append(current_time)
+                pred_probs.append(prob)
 
-            # st.write(f"{prob:.4f}")
-            if prob > 0.5:
-                st.success(f"Launch prob: {prob:.4f}. Model predicts that conditions are good for launch at {current_time}")
-            else:
-                st.error(
-                    f"Launch prob: {prob:.4f}. Model predicts that conditions are not good for launch at {current_time}")
+                # st.write(f"{prob:.4f}")
+                if prob > 0.5:
+                    st.success(f"Launch prob: {prob:.4f}. Model predicts that conditions are good for launch at {current_time}")
+                else:
+                    st.error(
+                        f"Launch prob: {prob:.4f}. Model predicts that conditions are not good for launch at {current_time}")
 
-    # Plot the predicted launch prob over time in a line plot
-    df = pd.DataFrame({"Time": pred_times, "Predicted Prob": pred_probs})
-    df.set_index("Time", inplace=True)
+                # Plot the predicted launch prob over time in a line plot
+                df = pd.DataFrame({"Time": pred_times, "Predicted Prob": pred_probs})
+                df.set_index("Time", inplace=True)
 
-    # Create figure
-    fig, ax = plt.subplots()
-    ax.plot(pred_times, pred_probs, marker="o", linestyle="-", color="#CFB991")
-    plt.xticks(rotation=45, ha="right", fontsize=8)
-    ax.set_title(f"Predicted Launch Probability at {st.session_state.selected_site}")
-    ax.set_xlabel("Time")
-    ax.set_ylabel("Success Probability")
-    plt.tight_layout()
-    ax.set_ylim(bottom=0, top=1)
+                # Create figure
+                fig, ax = plt.subplots()
+                ax.axhline(0.5, linestyle="--")
+                ax.plot(pred_times, pred_probs, marker="o", linestyle="-", color="#CFB991")
+                plt.xticks(rotation=45, ha="right", fontsize=8)
+                ax.set_title(f"Predicted Launch Probability at {st.session_state.selected_site}")
+                ax.set_xlabel("Time")
+                ax.set_ylabel("Success Probability")
+                plt.tight_layout()
+                ax.set_ylim(bottom=0, top=1)
+        else:
+
+            def highlight_good(row):
+                # If the “Average” for this row is > 0.5, paint the whole row light green
+                # return ['background-color: lightgreen' if row.Average > 0.5 else '' for _ in row]
+                if row.Average >= 0.5:
+                    bg_color = "rgba(144, 238, 144, 0.3)"  # lightgreen @ 30% opacity
+                else:
+                    bg_color = "rgba(255, 99,  71,  0.3)"  # tomato red @ 30% opacity
+                return [f"background-color: {bg_color}" for _ in row]
+
+            initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
+            n_hours = int(st.session_state.prediction_range)
+            times = [
+                (initial_time + timedelta(hours=i)).strftime("%Y-%m-%d %H:%M")
+                for i in range(n_hours)
+            ]
+            df_probs = pd.DataFrame(
+                {name: model_outputs[name] for name in st.session_state.selected_models},
+                index=times
+            )
+            df_probs["Average"] = df_probs.mean(axis=1)
+            st.subheader("All model probabilities (and their average)")
+            df_styled = df_probs.style.apply(highlight_good, axis=1)
+            st.dataframe(df_styled)
+            fig, ax = plt.subplots()
+            ax.axhline(0.5, linestyle="--")
+            for col in df_probs.columns:
+                ax.plot(df_probs.index, df_probs[col], marker="o", linestyle="-", label=col)
+            ax.set_xticklabels(df_probs.index, rotation=45, ha="right", fontsize=8)
+            ax.set_title(f"Predicted Launch Probability at {st.session_state.selected_site}")
+            ax.set_xlabel("Time (UTC)")
+            ax.set_ylabel("Probability")
+            ax.set_ylim(0, 1)
+            ax.legend(fontsize=8)
+            plt.tight_layout()
+
 
     # Display the figure in Streamlit
     st.pyplot(fig)
