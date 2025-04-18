@@ -70,7 +70,7 @@ with tab_xgb:
     )
     st.table(params_df)
 
-    st.subheader("Feature Importance (weight)")
+    st.subheader("Feature Importance")
     booster = xgb_model.get_booster()
     imp = booster.get_score(importance_type="weight")
     fi_df = pd.DataFrame({"Feature": list(imp.keys()), "Importance": list(imp.values())})
