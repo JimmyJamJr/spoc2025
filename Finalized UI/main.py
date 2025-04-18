@@ -1,7 +1,6 @@
 import streamlit as st
 
 st.set_page_config(page_title="Start", page_icon="📑")
-
 st.title("Launch Predictions Project WIP UI")
 
 st.markdown(

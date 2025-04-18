@@ -83,7 +83,7 @@ if map_data and map_data.get("last_object_clicked"):
             print(f"clicked site: {clicked_site}")
             st.session_state.selected_country = row['Country']
             st.session_state.selected_site = row['Site']
-            st.success(f"Selected launch site: {st.session_state.selected_site}, {st.session_state.selected_country}", icon=":material/check:")
+            st.success(f"Selected launch site: {st.session_state.selected_site}, {st.session_state.selected_country}.", icon=":material/check:")
             break
 
 # Select box and update only if no click happened
