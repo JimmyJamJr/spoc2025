@@ -4,6 +4,9 @@ import sys
 import pickle
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
+import seaborn as sns
 
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score
 
@@ -72,6 +75,16 @@ def evaluate_model(model, X_test, y_test):
     cm = confusion_matrix(y_test, y_pred)
     print("Confusion Matrix:")
     print(cm)
+
+    plt.figure(figsize=(6, 4))
+    custom_cmap = mcolors.LinearSegmentedColormap.from_list("custom_cmap", ["#C4BFC0", "#8E6F3E"])
+    sns.heatmap(cm, annot=True, fmt="d", cmap=custom_cmap, xticklabels=[0, 1], yticklabels=[0, 1])
+    plt.xlabel("Predicted Label")
+    plt.ylabel("True Label")
+    # plt.title("DNN Confusion Matrix")
+    plt.title(f'XGB CM on Test Set', color="#8E6F3E", fontweight='bold',
+              fontsize=16)
+    plt.show()
 
     # Calculate per-class accuracy from the confusion matrix:
     # For each class, accuracy = (# correct predictions for the class) / (total true instances)
