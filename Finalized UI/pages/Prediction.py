@@ -246,7 +246,7 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
                 lon = adversary_sites_df[adversary_sites_df["Site"] == st.session_state.selected_site][
                     "LON"].squeeze()
                 station_num = adversary_sites_df[adversary_sites_df["Site"] == st.session_state.selected_site][
-                    "closest_station_id"].squeeze()
+                    "closest_valid_station_id"].squeeze()
                 adversary_csv = adversarial_ua_dict[station_num]
                 predict_data = data_processor.get_prediction_data(
                     current_time, selected_site, adversary_csv, lat, lon, False, True
@@ -295,7 +295,7 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
         pred_times = []
         pred_probs = []
         for i, prob in enumerate(probs):
-            current_time = (initial_time + timedelta(hours=i)).strftime("%Y-%m-%d %H:%M:%S")
+            current_time = (initial_time + timedelta(hours=i)).strftime("%Y-%m-%d %H:%M")
             pred_times.append(current_time)
             pred_probs.append(prob)
 
