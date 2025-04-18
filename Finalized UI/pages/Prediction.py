@@ -101,7 +101,7 @@ adversary_countries = adversary_sites_df["Country"].unique()
 
 # Read the adversarial UA data from file
 adversarial_ua_dict = gather_adversarial_ua("data/adversarial_ua/")
-print(adversarial_ua_dict)
+# print(adversarial_ua_dict)
 
 # Get the launch sites of the currently selected country
 # Default to USA if no country selected
@@ -186,7 +186,7 @@ with col2:
 st.write(f"**Current time is:** *{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')}*")
 
 # Textbox for prediction range
-st.number_input("Enter Prediction Range:", value = 1, min_value = 1, step = 1, key="prediction_range")
+st.number_input("Enter Prediction Range:", value=st.session_state.prediction_range, min_value = 1, step = 1, key="prediction_range")
 
 # Display text for prediction range
 start_datetime = st.session_state.date_time
@@ -200,6 +200,9 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
     with st.status("Getting predictions..."):
         selected_model = st.session_state.selected_models[0]
         st.write("Loading selected model files...")
+
+        # for selected_model in st.session_state.selected_models:
+
         model_path = os.path.join(models_folder, selected_model)
         try:
             if selected_model.endswith(".keras") or selected_model.endswith(".h5"):
