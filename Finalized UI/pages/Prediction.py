@@ -187,7 +187,7 @@ with col2:
 st.write(f"**Current time is:** *{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')}*")
 
 # Textbox for prediction range
-st.number_input("Enter Prediction Range:", value = 1, min_value = 1, step = 1, key="prediction_range")
+st.number_input("Enter Prediction Range (hours):", value = 1, min_value = 1, step = 1, key="prediction_range")
 
 # Display text for prediction range
 start_datetime = st.session_state.date_time
