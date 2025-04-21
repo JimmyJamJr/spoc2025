@@ -1,5 +1,0 @@
-For this code, you will have to install "pip install openpyxl"
-
-It grabs from the excel sheet provided (merged1copy.xlsx), and prints out the ER_data.csv and WR_data_.csv.
-
-It also prints out CSV for launches from ER and WR for before 2016 and after 2016.
