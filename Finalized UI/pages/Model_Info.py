@@ -55,6 +55,27 @@ DNN_PATH = "models/dnn_autokeras_1.h5"
 
 tab_xgb, tab_lgb, tab_dnn = st.tabs(["XGBoost", "LightGBM", "DNN with auto tuning"])
 
+# ─── Features ─────────────────────────────────────────────────
+FEATURE_ORDER = [
+    'temperature_2m', 'relative_humidity_2m', 'dew_point_2m',
+    'precipitation', 'snowfall', 'snow_depth',
+    'pressure_msl', 'surface_pressure',
+    'cloud_cover', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high',
+    'wind_speed_10m', 'wind_speed_100m', 'wind_gusts_10m',
+    'TEMP_AIR_0K_to_10K', 'TEMP_AIR_10K_to_20K', 'TEMP_AIR_20K_to_35K',
+    'MAX_WIND_SPD', 'MAX_WIND_SHEAR',
+    'wind_direction_10m_sin', 'wind_direction_10m_cos',
+    'wind_direction_100m_sin', 'wind_direction_100m_cos',
+    'WIND_DIR_0K_to_10K_sin', 'WIND_DIR_0K_to_10K_cos',
+    'WIND_DIR_10K_to_20K_sin', 'WIND_DIR_10K_to_20K_cos',
+    'WIND_DIR_20K_to_35K_sin', 'WIND_DIR_20K_to_35K_cos',
+    'weather_code_0.0', 'weather_code_1.0', 'weather_code_2.0',
+    'weather_code_3.0', 'weather_code_51.0', 'weather_code_53.0',
+    'weather_code_55.0', 'weather_code_61.0', 'weather_code_63.0',
+    'weather_code_65.0'
+]
+
+
 # ─── Tab 1: XGBoost ──────────────────────────────────────────────────
 with tab_xgb:
     st.header("XGBoost Classifier")
@@ -72,9 +93,12 @@ with tab_xgb:
 
     st.subheader("Feature Importance")
     booster = xgb_model.get_booster()
-    imp = booster.get_score(importance_type="weight")
-    fi_df = pd.DataFrame({"Feature": list(imp.keys()), "Importance": list(imp.values())})
-    # 1. Build a Plotly figure
+    # inject your names so get_score() uses them:
+    booster.feature_names = FEATURE_ORDER
+
+    imp_dict = booster.get_score(importance_type="weight")
+    imp_series = pd.Series(imp_dict).reindex(FEATURE_ORDER, fill_value=0)
+    fi_df = imp_series.rename_axis("Feature").reset_index(name="Importance")
     fig = px.bar(fi_df, x="Feature", y="Importance")
 
     # 2. Lock axes so user can’t pan/zoom
@@ -121,11 +145,14 @@ with tab_lgb:
     # ─── Feature Importance ───────────────────────────────────────
     st.subheader("Feature Importance")
     booster = lgb_model.booster_
-    feats = booster.feature_name()
-    imp = booster.feature_importance()
-    fi_df2 = pd.DataFrame({"Feature": feats, "Importance": imp})
+    # inject your names so feature_importance() lines up with FEATURE_ORDER
+    booster.feature_name = FEATURE_ORDER
 
-    # Build a Plotly bar chart and lock panning/zoom
+    # now feature_importance() returns an array in the same order as FEATURE_ORDER
+    imp_array = booster.feature_importance()
+    imp_series = pd.Series(imp_array, index=FEATURE_ORDER)
+    fi_df2 = imp_series.rename_axis("Feature").reset_index(name="Importance")
+
     fig2 = px.bar(fi_df2, x="Feature", y="Importance")
     fig2.update_xaxes(fixedrange=True)
     fig2.update_yaxes(fixedrange=True)
