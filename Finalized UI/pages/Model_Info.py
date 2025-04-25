@@ -47,9 +47,9 @@ def load_dnn(path):
 
 # ─── Paths ────────────────────────────────────────────────────────────
 
-XGB_PATH = "models/xgboost_smote_gridsearch.pkl"
-LGB_PATH = "models/lgbm_smote_gridsearch.pkl"
-DNN_PATH = "models/dnn_autokeras_1.h5"
+XGB_PATH = "models/XGBoost.pkl"
+LGB_PATH = "models/LightGBM.pkl"
+DNN_PATH = "models/DNN.h5"
 
 # ─── Create the tabs ─────────────────────────────────────────────────
 

@@ -17,6 +17,19 @@ from retry_requests import retry
 import os
 import matplotlib.pyplot as plt
 
+# Tell Streamlit to load Leaflet’s CSS so marker icons render immediately.
+st.markdown(
+    """
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+      integrity="sha512-xwE/4gFTKJmFSw8+Gxyg3QAnbxV2sPyXQ5ttuU3XChvohIMfE1OzKA8byM3zFhc1T"
+      crossorigin=""
+    />
+    """,
+    unsafe_allow_html=True,
+)
+
 # Setup Open-Meteo API client with caching and retry mechanism
 cache_session = requests_cache.CachedSession('.cache', expire_after=3600)
 retry_session = retry(cache_session, retries=5, backoff_factor=0.2)
@@ -83,7 +96,7 @@ if map_data and map_data.get("last_object_clicked"):
             print(f"clicked site: {clicked_site}")
             st.session_state.selected_country = row['Country']
             st.session_state.selected_site = row['Site']
-            st.success(f"Selected launch site: {st.session_state.selected_site}, {st.session_state.selected_country}.", icon=":material/check:")
+            st.success(f"Selected launch site: {st.session_state.selected_site}, {st.session_state.selected_country}.\nGo to the Prediction tab to make a prediction.", icon=":material/check:")
             break
 
 # Select box and update only if no click happened
