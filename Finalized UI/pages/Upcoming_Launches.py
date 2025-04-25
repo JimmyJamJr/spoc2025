@@ -100,7 +100,7 @@ for idx, row in upcoming_launches.iterrows():
         minutes, _ = divmod(rem, 60)
         time_to_launch = f"{days}d {hours}h {minutes}m"
     else:
-        time_to_launch = "Launched"
+        time_to_launch = "Passed"
     c7.write(time_to_launch)
 
     # Check if the launch site is in our list
