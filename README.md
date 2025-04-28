@@ -23,7 +23,7 @@ The **Rocket Launch Weather Predictor** is a Streamlit-based web application tha
 
 ### Prerequisites
 
-Ensure you have **Python 3.8+** installed.
+Ensure you have **Python 3.12** installed.
 
 ### Setup
 
