@@ -61,6 +61,8 @@ def gather_adversarial_ua(dir_path: str) -> dict:
     return file_dict
 
 # Initialize session state variables if not already set
+if "selected_models" not in st.session_state:
+    st.session_state["selected_models"] = ["DNN.h5"]
 if "loaded_models" not in st.session_state:
     st.session_state.loaded_models = None
 if "predict_data" not in st.session_state:
@@ -72,7 +74,7 @@ if "model_message" not in st.session_state:
 if "datetime_val" not in st.session_state:
     st.session_state.datetime_val = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 if "prediction_range" not in st.session_state:
-    st.session_state.prediction_range = 1
+    st.session_state.prediction_range = 0
 
 if "date_time" not in st.session_state:
     st.session_state.date_time = datetime.now(timezone.utc)
@@ -133,7 +135,7 @@ with col1:
 
 with col2:
     default_index = list(selected_country_sites).index(st.session_state.selected_site)
-    st.selectbox("Select a launch site", selected_country_sites, index=default_index, key="selected_site")
+    st.session_state.selected_site = st.selectbox("Select a launch site", selected_country_sites, index=default_index)
 
 with st.expander("Launch Site Info"):
     # st.write("Launch Site Info")
@@ -175,29 +177,44 @@ with col2:
     # Check if the time passed in is a valid time
     try:
         time = datetime.strptime(time, "%H:%M").time()
-        date_time = datetime.combine(day, time)
-        st.session_state.datetime = date_time
+        date_time = datetime.combine(day, time).replace(tzinfo=timezone.utc)
+        st.session_state.date_time = date_time
         st.session_state.datetime_val = date_time.strftime("%Y-%m-%d %H:%M:%S")
     except ValueError:
         st.session_state.date_time = datetime.combine(day,  datetime.now(timezone.utc).time())
         st.session_state.datetime_val = st.session_state.date_time.strftime("%Y-%m-%d %H:%M:%S")
         st.rerun()
 
+# Check to make sure the prediction time isn't in the past
+now_utc = datetime.now(timezone.utc)
+delta  = now_utc - st.session_state.date_time
+if delta.total_seconds() > 3600:
+    st.warning(
+        "⚠️ You have selected a prediction time in the past."
+    )
+
 # Current time hint
-st.write(f"**Current time is:** *{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')}*")
+st.write(f"**Current time is:** *{now_utc.strftime('%Y-%m-%d %H:%M')}* (utc)")
 
 # Textbox for prediction range
-st.number_input("Enter Prediction Range (hours):", value = 1, min_value = 1, step = 1, key="prediction_range")
+st.number_input("Enter Prediction Range (hours):", value = st.session_state.prediction_range, min_value = 0, step = 1, key="prediction_range")
 
 # Display text for prediction range
 start_datetime = st.session_state.date_time
-end_datetime = start_datetime + timedelta(hours=st.session_state.prediction_range)
-st.write(f"Prediction will go from *{start_datetime.strftime('%Y-%m-%d %H:%M')}* "
-         f"to *{end_datetime.strftime('%Y-%m-%d %H:%M')}*")
+end_datetime = start_datetime + timedelta(hours=st.session_state.prediction_range + 1, minutes=-1)
+# st.write(f"Prediction will go from *{start_datetime.strftime('%Y-%m-%d %H:%M')}* "
+#          f"to *{end_datetime.strftime('%Y-%m-%d %H:%M')}*")
+
+st.write(f"Will get hourly predictions between *{start_datetime.strftime('%Y-%m-%d %H:%M')}* "
+         f"and *{(start_datetime + timedelta(hours=st.session_state.prediction_range)).strftime('%Y-%m-%d %H:%M')}*")
 
 # Predict button, disabled if no models selected
 if st.button("Predict", disabled = not len(st.session_state.selected_models)):
     # Load selected model(s)
+
+    # Store prediction time
+    st.session_state.prediction_made_time = datetime.now(timezone.utc)
+
     with st.status("Getting predictions..."):
         st.write("Loading selected model files...")
         loaded_models = []
@@ -227,7 +244,7 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
         request_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
         # Iterate through all the hours starting from the initial prediction time
-        for hour_offset in range(int(st.session_state.prediction_range)):
+        for hour_offset in range(int(st.session_state.prediction_range) + 1):
             current_time = initial_time + timedelta(hours=hour_offset)
 
             st.write(f"Fetching prediction data for {current_time.strftime('%Y-%m-%d %H:%M')}...")
@@ -301,7 +318,26 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
         st.warning("Using estimated UA conditions for adversarial launch site")
 
     with st.expander("Predicted probabilities"):
-        initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
+        # initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
+        initial_time = datetime.strptime(
+            st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S"
+        ).replace(tzinfo=timezone.utc)
+
+        # read when the prediction was made
+        made_time = st.session_state.prediction_made_time
+
+        delta = initial_time - made_time
+        if delta.total_seconds() < 0:
+            # first prediction is already in the past – clamp to zero
+            delta = timedelta(0)
+
+        hours, rem = divmod(delta.total_seconds(), 3600)
+        minutes = rem // 60
+        st.markdown(
+            f"**Time between request and first prediction:** "
+            f"{int(hours)}h {int(minutes)}m"
+        )
+
         pred_times = []
         pred_probs = []
         if len(st.session_state.selected_models) == 1:
@@ -326,8 +362,23 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
                 fig, ax = plt.subplots()
                 ax.axhline(0.5, linestyle="--")
                 ax.plot(pred_times, pred_probs, marker="o", linestyle="-", color="#CFB991")
+
                 plt.xticks(rotation=45, ha="right", fontsize=8)
-                ax.set_title(f"Predicted Launch Probability at {st.session_state.selected_site}")
+                # ax.set_title(f"Predicted Launch Probability at {st.session_state.selected_site}")
+                ax.set_title(
+                    f"Predicted Launch Prob. – {st.session_state.selected_site}, {st.session_state.selected_country}",
+                    fontsize=14,
+                    pad=20
+                )
+                request_str = made_time.strftime("%Y-%m-%d %H:%M UTC")
+                delay_str = f"{int(hours)}h {int(minutes)}m"
+                ax.text(
+                    0.5, 1.02,
+                    f"Requested at: {request_str}   |   Time til 1st prediction: {delay_str}",
+                    transform=ax.transAxes,
+                    ha="center", va="bottom",
+                    fontsize=9, color="dimgray"
+                )
                 ax.set_xlabel("Time")
                 ax.set_ylabel("Success Probability")
                 plt.tight_layout()
@@ -343,8 +394,8 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
                     bg_color = "rgba(255, 99,  71,  0.3)"  # tomato red @ 30% opacity
                 return [f"background-color: {bg_color}" for _ in row]
 
-            initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S")
-            n_hours = int(st.session_state.prediction_range)
+            initial_time = datetime.strptime(st.session_state.datetime_val, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+            n_hours = int(st.session_state.prediction_range) + 1
             times = [
                 (initial_time + timedelta(hours=i)).strftime("%Y-%m-%d %H:%M")
                 for i in range(n_hours)
@@ -361,8 +412,34 @@ if st.button("Predict", disabled = not len(st.session_state.selected_models)):
             ax.axhline(0.5, linestyle="--")
             for col in df_probs.columns:
                 ax.plot(df_probs.index, df_probs[col], marker="o", linestyle="-", label=col)
+
+            # request_str = made_time.strftime("%Y-%m-%d %H:%M UTC")
+            # delay_str = f"{int(hours)}h {int(minutes)}m"
+            # ax.text(
+            #     0.99, 0.99,
+            #     f"Request Time: {request_str}\nLead: {delay_str}",
+            #     transform=ax.transAxes,
+            #     fontsize=8,
+            #     # verticalalignment="top",
+            #     bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.7)
+            # )
+
             ax.set_xticklabels(df_probs.index, rotation=45, ha="right", fontsize=8)
-            ax.set_title(f"Predicted Launch Probability at {st.session_state.selected_site}")
+            # ax.set_title(f"Predicted Launch Probability at {st.session_state.selected_site}")
+            ax.set_title(
+                f"Predicted Launch Prob. – {st.session_state.selected_site}, {st.session_state.selected_country}",
+                fontsize=14,
+                pad=20
+            )
+            request_str = made_time.strftime("%Y-%m-%d %H:%M UTC")
+            delay_str = f"{int(hours)}h {int(minutes)}m"
+            ax.text(
+                0.5, 1.02,  # just under the main title
+                f"Requested at: {request_str}   |   Time til 1st prediction: {delay_str}",
+                transform=ax.transAxes,
+                ha="center", va="bottom",
+                fontsize=9, color="dimgray"
+            )
             ax.set_xlabel("Time (UTC)")
             ax.set_ylabel("Probability")
             ax.set_ylim(0, 1)

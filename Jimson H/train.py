@@ -31,6 +31,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.model_selection import learning_curve, train_test_split, StratifiedKFold, GridSearchCV
 from sklearn import utils
 from sklearn.model_selection import train_test_split
+from sklearn.feature_selection import SelectKBest, f_classif
 
 #ctgan
 from sdv.metadata import Metadata
@@ -104,8 +105,8 @@ def preprocess_data(X_train, X_test, y_train, y_test):
     # Remove columns unrelated to rocket launches
     cols_to_remove = [col for col in X_train.columns if "soil" in col]
     cols_to_remove.extend(["et0_fao_evapotranspiration", "vapour_pressure_deficit"])
-    cols_to_remove.extend(
-        [col for col in X_train.columns if "_to_" in col and ("WIND_SPD" in col or "WIND_SHEAR" in col)])
+    # cols_to_remove.extend(
+    #     [col for col in X_train.columns if "_to_" in col and ("WIND_SPD" in col or "WIND_SHEAR" in col)])
     X_train.drop(cols_to_remove, axis=1, inplace=True)
     X_test.drop(cols_to_remove, axis=1, inplace=True)
     print(f"Dropped columns that are unrelated to launches: {cols_to_remove}")
@@ -127,10 +128,10 @@ def preprocess_data(X_train, X_test, y_train, y_test):
     # Find features with a correlation greater than threshold
     to_drop = [column for column in upper.columns if any(upper[column] > corr_threshold)]
     # Drop those features from the DataFrame
-    X_train = X_train.drop(to_drop, axis=1)
-    X_test = X_test.drop(to_drop, axis=1)
-    print(f"Dropped columns with over {corr_threshold} correlation:", to_drop)
-    print(f"Remaining cols: {X_train.columns}")
+    # X_train = X_train.drop(to_drop, axis=1)
+    # X_test = X_test.drop(to_drop, axis=1)
+    # print(f"Dropped columns with over {corr_threshold} correlation:", to_drop)
+    # print(f"Remaining cols: {X_train.columns}")
 
     # Detect categorical columns and numerical columns
     cat_cols = X_train.select_dtypes(include=['object', 'category', 'bool', 'string']).columns.tolist()
@@ -210,7 +211,24 @@ def preprocess_data(X_train, X_test, y_train, y_test):
     final_feature_names.extend(cat_feature_names)
     print("Final feature names:", final_feature_names)
 
-    return X_train, X_test, y_train, y_test
+    X_train_df = pd.DataFrame(X_train, columns=final_feature_names)
+    X_test_df = pd.DataFrame(X_test, columns=final_feature_names)
+
+    # find constant columns
+    nunique = X_train_df.nunique()
+    const_cols = nunique[nunique == 1].index.tolist()
+    # drop them
+    X_train_df.drop(columns=const_cols, inplace=True)
+    X_test_df.drop(columns=const_cols, inplace=True)
+    print("Dropped constant features:", const_cols)
+
+    # (optionally update your feature‐name list if you use it later)
+    final_feature_names = X_train_df.columns.tolist()
+
+    # return NumPy arrays (plus y’s)
+    return X_train_df.values, X_test_df.values, y_train, y_test
+
+    # return X_train, X_test, y_train, y_test
 
 def plot_learning_curve(model, X, y, title=None, cv=5):
     train_sizes, train_scores, val_scores = learning_curve(
@@ -416,36 +434,54 @@ def train_model(model_name, X_train, X_test, y_train, y_test, use_tuner, X_val =
         scale_pos_weight = sum(y_train == 0) / sum(y_train == 1)
         if use_tuner:
             from sklearn.preprocessing import LabelEncoder
+            from sklearn.feature_selection import SelectFromModel
+
             le = LabelEncoder()
             y_train = le.fit_transform(y_train)
             y_val = le.transform(y_val)
-            xgb_model = XGBClassifier(
+            xgb_clf = XGBClassifier(
                 random_state=0,
                 objective='binary:logistic',
                 n_jobs=-1,
                 scale_pos_weight=scale_pos_weight
             )
 
+            # First feature select then train classifier
+            pipeline = Pipeline([
+                ('select', selector),
+                ('clf', xgb_clf)
+            ])
+
+            # param_grid = {
+            #     "n_estimators": [50, 75, 100, 125],
+            #     "learning_rate": [0.05, 0.1, 0.15, 0.2],
+            #     "max_depth": [9, 11, 13],
+            #     "min_child_weight": [0, 1],
+            #     "subsample": [0.9, 1.0],
+            #     "colsample_bytree": [0.4, 0.5, 0.6],
+            #     "reg_alpha": [0, 0.01, 0.1, 0.3],
+            #     "reg_lambda": [0, 0.01, 0.02]
+            # }
             param_grid = {
-                "n_estimators": [50, 75, 100, 125],
-                "learning_rate": [0.05, 0.1, 0.15, 0.2],
-                "max_depth": [9, 11, 13],
-                "min_child_weight": [0, 1],
-                "subsample": [0.9, 1.0],
-                "colsample_bytree": [0.4, 0.5, 0.6],
-                "reg_alpha": [0, 0.01, 0.1, 0.3],
-                "reg_lambda": [0, 0.01, 0.02]
+                'select__k': [10, 20, 30, 40, X_train.shape[1]],  # pick top‐10,20,50 or all features
+                'clf__n_estimators': [50, 75, 100, 125],
+                'clf__learning_rate': [0.05, 0.1, 0.15, 0.2],
+                'clf__max_depth': [9, 11, 13],
+                'clf__subsample': [0.8, 0.9, 1.0],
+                'clf__colsample_bytree': [0.4, 0.5, 0.6],
+                'clf__reg_alpha': [0, 0.01, 0.1],
+                'clf__reg_lambda': [0, 0.01, 0.02]
             }
 
             X_combined = np.concatenate([X_train, X_val], axis=0)
             y_combined = np.concatenate([y_train, y_val], axis=0)
-
             test_fold = np.concatenate([np.full(len(X_train), -1), np.zeros(len(X_val))])
             from sklearn.model_selection import PredefinedSplit
             ps = PredefinedSplit(test_fold)
             # skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
             grid_search = GridSearchCV(
-                estimator=xgb_model,
+                estimator=pipeline,
                 param_grid=param_grid,
                 cv=ps,
                 scoring=balanced_acc_scorer,
