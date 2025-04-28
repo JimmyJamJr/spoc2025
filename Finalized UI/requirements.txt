@@ -15,3 +15,4 @@ keras
 tensorflow
 ray
 xgboost
+lightgbm
