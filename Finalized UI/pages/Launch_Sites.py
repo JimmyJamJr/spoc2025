@@ -55,16 +55,36 @@ if not os.path.exists(csv_path):
     st.error(f"CSV file 'adversary_sites.csv' not found at: {csv_path}")
     st.stop()
 
-# Load the CSV
-adversarial_df = pd.read_csv(csv_path)
-adversarial_df = pd.read_csv(csv_path)  # Expects columns: country, latitude, longitude, site_name
+# Load both adversary and friendly CSVs
+adversary_csv_path = os.path.join(finalized_ui_dir, "data", "adversary_sites.csv")
+friendly_csv_path = os.path.join(finalized_ui_dir, "data", "friendly_sites.csv")
+
+# Check if files exist
+if not os.path.exists(adversary_csv_path):
+    st.error(f"Adversary CSV file not found at: {adversary_csv_path}")
+    st.stop()
+
+if not os.path.exists(friendly_csv_path):
+    st.error(f"Friendly CSV file not found at: {friendly_csv_path}")
+    st.stop()
+
+# Read them
+adversary_df = pd.read_csv(adversary_csv_path)
+friendly_df = pd.read_csv(friendly_csv_path)
+
+# Add a new column to each to distinguish type
+adversary_df["Type"] = "Adversary"
+friendly_df["Type"] = "Friendly"
+
+# Combine into one big dataframe
+sites_df = pd.concat([adversary_df, friendly_df], ignore_index=True)
 
 # Country Selection
-countries = sorted(adversarial_df['Country'].unique())
+countries = sorted(sites_df['Country'].unique())
 country = st.sidebar.radio("Select a Country", countries)
 
 # Filter launch sites by selected country
-country_sites = adversarial_df[adversarial_df['Country'] == country]
+country_sites = sites_df[sites_df['Country'] == country]
 
 # Auto-fill logic variables
 clicked_site = None
