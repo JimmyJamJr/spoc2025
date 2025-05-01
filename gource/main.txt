@@ -1,0 +1,828 @@
+1736783202|Nicole|A|/README.md
+1736783663|Nicole|A|/fall2024/blank.txt
+1736811769|Owen|A|/fall2024/Mission Details
+1736812098|Owen|A|/fall2024/Attempts_Both_Ranges
+1737146362|Karina|A|/NeuralNetworks.ipynb
+1737150816|Henry|A|/fall2024/feature_selection.py
+1737150816|Henry|A|/fall2024/launchPrediction.py
+1737150816|Henry|A|/fall2024/test.py
+1737235532|Jimson|A|/spring2025/launch_corpus_modified.csv
+1737235532|Jimson|A|/spring2025/model_experiment.ipynb
+1737262368|Owen|A|/attempts_launch_combined.xlsx
+1737586585|Jimson|M|/spring2025/model_experiment.ipynb
+1738016108|Kevin|A|/spring2025/Kevin R/Tests #1
+1738016128|Kevin|A|/spring2025/Kevin R/model_experiment.ipynb
+1738016129|Karina|M|/spring2025/model_experiment.ipynb
+1738016291|Karina|A|/spring2025/Karina M/1.24 Presentation
+1738016380|Karina|A|/spring2025/Karina M/model_experiment.ipynb
+1738114778|Sean|A|/.idea/workspace.xml
+1738114778|Sean|A|/spring2025/Sean R/model_experiment.ipynb
+1738230382|Jimson|A|/spring2025/Jimson H/model_experiment.ipynb
+1738230382|Jimson|A|/spring2025/Jimson H/tensorflow_experiment.ipynb
+1738230382|Jimson|M|/spring2025/model_experiment.ipynb
+1738230382|Jimson|A|/spring2025/tensorflow_experiment.ipynb
+1738283880|Kit|A|/spring2025/KitK!
+1738283918|Kit|D|/spring2025/KitK!
+1738283972|Kit|A|/spring2025/Kit K
+1738291726|Sean|A|/.idea/inspectionProfiles/profiles_settings.xml
+1738291726|Sean|A|/.idea/misc.xml
+1738291726|Sean|A|/.idea/vcs.xml
+1738291726|Sean|M|/.idea/workspace.xml
+1738291726|Sean|M|/spring2025/Sean R/model_experiment.ipynb
+1738291726|Sean|A|/spring2025/Sean R/tensorflow_experiment.ipynb
+1738292396|Jimson|M|/spring2025/Jimson H/tensorflow_experiment.ipynb
+1738292396|Jimson|M|/spring2025/tensorflow_experiment.ipynb
+1738292440|Jimson|A|/.gitignore
+1738292494|Jimson|M|/.gitignore
+1738292494|Jimson|A|/.idea/.gitignore
+1738292494|Jimson|M|/.idea/workspace.xml
+1738295291|Jimson|M|/spring2025/Jimson H/tensorflow_experiment.ipynb
+1738296425|Sean|M|/.idea/misc.xml
+1738296425|Sean|M|/spring2025/Sean R/model_experiment.ipynb
+1738296425|Sean|M|/spring2025/Sean R/tensorflow_experiment.ipynb
+1738360076|Henry|A|/attempts_launch_combined_weather_vs_non.numbers
+1738360260|Henry|A|/spring2025/test.py
+1738360260|Henry|A|/spring2025/update sheet.py
+1738360594|Jacob|A|/dataset_integration.ipynb
+1738360686|Henry|A|/spring2025/Henry H/attempts_launch_combined_weather_vs_non.xlsx
+1738360686|Henry|A|/spring2025/Henry H/test.py
+1738360686|Henry|A|/spring2025/Henry H/update sheet.py
+1738360686|Henry|D|/spring2025/test.py
+1738360686|Henry|D|/spring2025/update sheet.py
+1738621773|Jacob H|A|/spring2025/Wyatt Houchin/Open-Meteo Weather Variables
+1738622209|Jacob H|A|/spring2025/Wyatt Houchin/Open-Meteo python code
+1738623288|Jacob|A|/launch_weather_combined_actual.csv
+1738623288|Jacob|A|/merged1.csv
+1738624729|Nicole|M|/dataset_integration.ipynb
+1738628354|Jacob|M|/dataset_integration.ipynb
+1738833316|Jimson|A|/spring2025/Jimson H/autogluon_new_data.ipynb
+1738833316|Jimson|M|/spring2025/Jimson H/model_experiment.ipynb
+1738833316|Jimson|A|/spring2025/Jimson H/model_experiment_new_data.ipynb
+1738833316|Jimson|M|/spring2025/Jimson H/tensorflow_experiment.ipynb
+1738833316|Jimson|A|/spring2025/Jimson H/tensorflow_experiment_new_data.ipynb
+1738833316|Jimson|A|/spring2025/launch_weather_combined_actual.csv
+1738902925|Henry|A|/spring2025/Henry H/match_dataset.py
+1738902925|Henry|A|/spring2025/Henry H/matched_dataset_plesetsk_cosmodrome.csv
+1738902925|Henry|A|/spring2025/Henry H/testfile.py
+1738902925|Henry|A|/spring2025/Henry H/unmatched_dataset_plesetsk_cosmodrome.csv
+1738904858|Sean|M|/spring2025/Sean R/model_experiment.ipynb
+1738904858|Sean|M|/spring2025/Sean R/tensorflow_experiment.ipynb
+1738907640|Sean|M|/spring2025/Sean R/model_experiment.ipynb
+1739225562|Kit|D|/spring2025/Kit K
+1739501832|Jacob|M|/dataset_integration.ipynb
+1739503178|Jacob|A|/launch_weather_combined_actual_80%emptyRowDrop.csv
+1739503178|Jacob|A|/launch_weather_combined_actual_90%emptyRowDrop.csv
+1739518171|Sean|M|/spring2025/Sean R/model_experiment.ipynb
+1739549780|Jacob H|A|/spring2025/Wyatt Houchin/data_open_meteo_4_base_and_widget_and_WC.py
+1739551549|Henry|D|/attempts_launch_combined_weather_vs_non.numbers
+1739551549|Henry|A|/spring2025/Henry H/Datasets/attempts_launch_combined_weather_vs_non.xlsx
+1739551549|Henry|A|/spring2025/Henry H/Datasets/matched_dataset_plesetsk_cosmodrome.csv
+1739551549|Henry|A|/spring2025/Henry H/Datasets/matched_historical_forecast_cape_canaveral20:12:2018.csv
+1739551549|Henry|A|/spring2025/Henry H/Datasets/matched_historical_forecast_cape_canaveral_may2020.csv
+1739551549|Henry|A|/spring2025/Henry H/Datasets/unmatched_dataset_plesetsk_cosmodrome.csv
+1739551549|Henry|A|/spring2025/Henry H/Datasets/unmatched_historical_forecast_cape_canaveral20:12:2018.csv
+1739551549|Henry|A|/spring2025/Henry H/Datasets/unmatched_historical_forecast_cape_canaveral_may2020.csv
+1739551549|Henry|D|/spring2025/Henry H/attempts_launch_combined_weather_vs_non.xlsx
+1739551549|Henry|M|/spring2025/Henry H/match_dataset.py
+1739551549|Henry|D|/spring2025/Henry H/matched_dataset_plesetsk_cosmodrome.csv
+1739551549|Henry|D|/spring2025/Henry H/unmatched_dataset_plesetsk_cosmodrome.csv
+1739835126|Henry|D|/spring2025/Henry H/Datasets/matched_historical_forecast_cape_canaveral20:12:2018.csv
+1739835126|Henry|A|/spring2025/Henry H/Datasets/matched_historical_forecast_cape_canaveral20_12_2018.csv
+1739835126|Henry|D|/spring2025/Henry H/Datasets/unmatched_historical_forecast_cape_canaveral20:12:2018.csv
+1739835126|Henry|A|/spring2025/Henry H/Datasets/unmatched_historical_forecast_cape_canaveral20_12_2018.csv
+1739920437|Jake|A|/spring2025/launch_percent_variable
+1739932802|Henry|A|/spring2025/Data Team/grab_dates.py
+1739933342|Henry|A|/spring2025/Data Team/pull_data_cape_canaveral.py
+1739933387|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/test
+1739933421|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/ER_data.csv
+1739933421|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/WR_data.csv
+1739933552|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code for WR and ER Separate
+1739933702|Henry|A|/spring2025/pull_data_cape_canaveral.py
+1739933761|Henry|M|/spring2025/Data Team/pull_data_cape_canaveral.py
+1739934708|Henry|A|/spring2025/Data Team/historical_forecast_ cape_2016plus.py
+1739934708|Henry|D|/spring2025/Data Team/pull_data_cape_canaveral.py
+1739934708|Henry|A|/spring2025/Data Team/pull_historical_data_cape_canaveral.py
+1739934708|Henry|A|/spring2025/Data Team/pull_historical_data_vandenburg.py
+1739934708|Henry|D|/spring2025/pull_data_cape_canaveral.py
+1739935070|Henry|A|/spring2025/Data Team/historical_forecast_vandenburg_2016plus.py
+1739936122|Jacob|A|/spring2025/Data Team/launch_meteo_date_alignment.ipynb
+1739936173|Jacob H|D|/spring2025/Data Team/Separate Data Sets Code/Code for WR and ER Separate
+1739936173|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/Read Me.txt
+1739936173|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/Split_Data.py
+1739936173|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/merged1copy.xlsx
+1739936173|Jacob H|M|/spring2025/Data Team/Separate Data Sets Code/ER_data.csv
+1739936173|Jacob H|M|/spring2025/Data Team/Separate Data Sets Code/WR_data.csv
+1739936173|Jacob H|D|/spring2025/Data Team/Separate Data Sets Code/test
+1739936269|Jacob|M|/spring2025/Data Team/launch_meteo_date_alignment.ipynb
+1739937130|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/ER_data.csv
+1739937130|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Early_data.csv
+1739937130|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Late_data.csv
+1739937130|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Read Me.txt
+1739937130|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Splite_Data_by_2016.py
+1739937130|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/WR_data.csv
+1739937130|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/merged1copy.xlsx
+1739937334|Jacob H|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/ER_data.csv
+1739937334|Jacob H|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Early_data.csv
+1739937334|Jacob H|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Late_data.csv
+1739937334|Jacob H|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/WR_data.csv
+1739937334|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Early_data.csv
+1739937334|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/Late_data.csv
+1739937625|Henry|M|/spring2025/Data Team/grab_dates.py
+1739938053|Henry|A|/spring2025/Data Team/ER_data.csv
+1739938053|Henry|M|/spring2025/Data Team/grab_dates.py
+1739938360|Jacob H|M|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Read Me.txt
+1739938360|Jacob H|M|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Splite_Data_by_2016.py
+1739938360|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/ER_After_2016.csv
+1739938360|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/ER_Before_2016.csv
+1739938360|Jacob H|D|/spring2025/Data Team/Separate Data Sets Code/Early_data.csv
+1739938360|Jacob H|D|/spring2025/Data Team/Separate Data Sets Code/Late_data.csv
+1739938360|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/WR_After_2016.csv
+1739938360|Jacob H|A|/spring2025/Data Team/Separate Data Sets Code/WR_Before_2016.csv
+1739940075|Henry|M|/spring2025/Data Team/grab_dates.py
+1739940075|Henry|M|/spring2025/Data Team/historical_forecast_ cape_2016plus.py
+1739940075|Henry|M|/spring2025/Data Team/historical_forecast_vandenburg_2016plus.py
+1739940711|Henry|M|/spring2025/Data Team/grab_dates.py
+1739940711|Henry|M|/spring2025/Data Team/pull_historical_data_cape_canaveral.py
+1739940711|Henry|A|/spring2025/Data Team/training_cape_canaveral.csv
+1739942251|Henry|M|/spring2025/Data Team/grab_dates.py
+1739942251|Henry|M|/spring2025/Data Team/historical_forecast_ cape_2016plus.py
+1739942251|Henry|M|/spring2025/Data Team/historical_forecast_vandenburg_2016plus.py
+1739942251|Henry|M|/spring2025/Data Team/pull_historical_data_vandenburg.py
+1739950534|Jimson|M|/spring2025/Jimson H/autogluon_new_data.ipynb
+1740007332|Nicole|A|/spring2025/Kit K/kit.txt
+1740008269|Kit|A|/spring2025/Kit K/Projects.md
+1740027837|Jake|A|/spring2025/testing_meteo.csv
+1740027837|Jake|A|/spring2025/training_meteo.csv
+1740067984|Jimson|A|/spring2025/launch_weather_combined_actual_80%emptyRowDrop.csv
+1740067984|Jimson|A|/spring2025/launch_weather_combined_actual_90%emptyRowDrop.csv
+1740067984|Jimson|A|/spring2025/merged1.csv
+1740067984|Jimson|A|/spring2025/testing_meteo.csv
+1740067984|Jimson|A|/spring2025/training_meteo.csv
+1740109464|Jimson|M|/spring2025/Jimson H/model_experiment_new_data.ipynb
+1740109464|Jimson|M|/spring2025/Jimson H/tensorflow_experiment_new_data.ipynb
+1740113233|Henry|A|/spring2025/Henry H/merge_sets.py
+1740113233|Henry|M|/spring2025/Henry H/test.py
+1740113233|Henry|A|/test_set1.csv
+1740113233|Henry|A|/training_set1.csv
+1740137436|Jimson|M|/spring2025/Jimson H/tensorflow_experiment_new_data.ipynb
+1740137436|Jimson|D|/spring2025/testing_meteo.csv
+1740137436|Jimson|D|/spring2025/training_meteo.csv
+1740140438|Jimson|A|/spring2025/Jimson H/tensorflow_final_data_actually_fr.ipynb
+1740140438|Jimson|A|/spring2025/test_set1.csv
+1740140438|Jimson|A|/spring2025/training_set1.csv
+1740142888|Jimson|M|/spring2025/Jimson H/tensorflow_final_data_actually_fr.ipynb
+1740170770|Sean|A|/spring2025/Sean R/.ipynb_checkpoints/tensorflow_experiment_new_data-checkpoint.ipynb
+1740170770|Sean|A|/spring2025/Sean R/catboost_info/catboost_training.json
+1740170770|Sean|A|/spring2025/Sean R/catboost_info/learn/events.out.tfevents
+1740170770|Sean|A|/spring2025/Sean R/catboost_info/learn_error.tsv
+1740170770|Sean|A|/spring2025/Sean R/catboost_info/time_left.tsv
+1740170770|Sean|M|/spring2025/Sean R/model_experiment.ipynb
+1740170770|Sean|M|/spring2025/Sean R/tensorflow_experiment.ipynb
+1740170770|Sean|A|/spring2025/Sean R/tensorflow_experiment_new_data.ipynb
+1740170770|Sean|A|/spring2025/Sean R/tensorflow_final_data_actually_fr.ipynb
+1740173995|Jacob|A|/testing_meteo_withLaunch.csv
+1740173995|Jacob|A|/training_meteo_withLaunch.csv
+1740388422|Jimson|M|/spring2025/Jimson H/tensorflow_final_data_actually_fr.ipynb
+1740393343|Jimson|M|/.gitignore
+1740393343|Jimson|D|/.idea/.gitignore
+1740393343|Jimson|D|/.idea/inspectionProfiles/profiles_settings.xml
+1740393343|Jimson|D|/.idea/misc.xml
+1740393343|Jimson|D|/.idea/vcs.xml
+1740393343|Jimson|D|/.idea/workspace.xml
+1740393343|Jimson|A|/Archived/fall2024/Attempts_Both_Ranges
+1740393343|Jimson|A|/Archived/fall2024/Mission Details
+1740393343|Jimson|A|/Archived/fall2024/NeuralNetworks.ipynb
+1740393343|Jimson|A|/Archived/fall2024/attempts_launch_combined.xlsx
+1740393343|Jimson|A|/Archived/fall2024/feature_selection.py
+1740393343|Jimson|A|/Archived/fall2024/launchPrediction.py
+1740393343|Jimson|A|/Archived/launch_corpus_modified.csv
+1740393343|Jimson|A|/Archived/merged1.csv
+1740393343|Jimson|A|/Archived/model_experiment_new_data.ipynb
+1740393343|Jimson|A|/Archived/tensorflow_experiment_new_data.ipynb
+1740393343|Jimson|A|/Data Team/ER_data.csv
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/Read Me.txt
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/Split_Data.py
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/merged1copy.xlsx
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Read Me.txt
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Splite_Data_by_2016.py
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/merged1copy.xlsx
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/ER_After_2016.csv
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/ER_Before_2016.csv
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/ER_data.csv
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/WR_After_2016.csv
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/WR_Before_2016.csv
+1740393343|Jimson|A|/Data Team/Separate Data Sets Code/WR_data.csv
+1740393343|Jimson|A|/Data Team/grab_dates.py
+1740393343|Jimson|A|/Data Team/historical_forecast_ cape_2016plus.py
+1740393343|Jimson|A|/Data Team/historical_forecast_vandenburg_2016plus.py
+1740393343|Jimson|A|/Data Team/launch_meteo_date_alignment.ipynb
+1740393343|Jimson|A|/Data Team/launch_percent_variable.py
+1740393343|Jimson|A|/Data Team/pull_historical_data_cape_canaveral.py
+1740393343|Jimson|A|/Data Team/pull_historical_data_vandenburg.py
+1740393343|Jimson|A|/Data Team/training_cape_canaveral.csv
+1740393343|Jimson|A|/Datasets/henry_test_set1.csv
+1740393343|Jimson|A|/Datasets/henry_train_set1.csv
+1740393343|Jimson|A|/Datasets/jacob_test_set1.csv
+1740393343|Jimson|A|/Datasets/jacob_train_set1.csv
+1740393343|Jimson|A|/Datasets/old_combined_set.csv
+1740393343|Jimson|A|/Datasets/old_combined_set_80_drop.csv
+1740393343|Jimson|A|/Datasets/old_combined_set_90_drop.csv.csv
+1740393343|Jimson|A|/Henry H/Datasets/attempts_launch_combined_weather_vs_non.xlsx
+1740393343|Jimson|A|/Henry H/Datasets/matched_dataset_plesetsk_cosmodrome.csv
+1740393343|Jimson|A|/Henry H/Datasets/matched_historical_forecast_cape_canaveral20_12_2018.csv
+1740393343|Jimson|A|/Henry H/Datasets/matched_historical_forecast_cape_canaveral_may2020.csv
+1740393343|Jimson|A|/Henry H/Datasets/unmatched_dataset_plesetsk_cosmodrome.csv
+1740393343|Jimson|A|/Henry H/Datasets/unmatched_historical_forecast_cape_canaveral20_12_2018.csv
+1740393343|Jimson|A|/Henry H/Datasets/unmatched_historical_forecast_cape_canaveral_may2020.csv
+1740393343|Jimson|A|/Henry H/match_dataset.py
+1740393343|Jimson|A|/Henry H/merge_sets.py
+1740393343|Jimson|A|/Henry H/test.py
+1740393343|Jimson|A|/Henry H/testfile.py
+1740393343|Jimson|A|/Henry H/update sheet.py
+1740393343|Jimson|A|/Jacob Z/dataset_integration.ipynb
+1740393343|Jimson|A|/Jimson H/automl.ipynb
+1740393343|Jimson|A|/Jimson H/scikit.ipynb
+1740393343|Jimson|A|/Jimson H/tensorflow.ipynb
+1740393343|Jimson|A|/Jimson H/util.py
+1740393343|Jimson|A|/Karina M/model_experiment.ipynb
+1740393343|Jimson|A|/Kevin R/model_experiment.ipynb
+1740393343|Jimson|D|/NeuralNetworks.ipynb
+1740393343|Jimson|A|/Sean R/model_experiment.ipynb
+1740393343|Jimson|A|/Sean R/tensorflow_experiment.ipynb
+1740393343|Jimson|A|/Sean R/tensorflow_final_data_actually_fr.ipynb
+1740393343|Jimson|A|/Wyatt Houchin/Open-Meteo Weather Variables.py
+1740393343|Jimson|A|/Wyatt Houchin/Open-Meteo python code.py
+1740393343|Jimson|A|/Wyatt Houchin/data_open_meteo_4_base_and_widget_and_WC.py
+1740393343|Jimson|D|/attempts_launch_combined.xlsx
+1740393343|Jimson|D|/dataset_integration.ipynb
+1740393343|Jimson|D|/fall2024/Attempts_Both_Ranges
+1740393343|Jimson|D|/fall2024/Mission Details
+1740393343|Jimson|D|/fall2024/blank.txt
+1740393343|Jimson|D|/fall2024/feature_selection.py
+1740393343|Jimson|D|/fall2024/launchPrediction.py
+1740393343|Jimson|D|/fall2024/test.py
+1740393343|Jimson|D|/launch_weather_combined_actual.csv
+1740393343|Jimson|D|/launch_weather_combined_actual_80%emptyRowDrop.csv
+1740393343|Jimson|D|/launch_weather_combined_actual_90%emptyRowDrop.csv
+1740393343|Jimson|D|/merged1.csv
+1740393343|Jimson|D|/spring2025/Data Team/ER_data.csv
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/Read Me.txt
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/Split_Data.py
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/merged1copy.xlsx
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Read Me.txt
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Splite_Data_by_2016.py
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/merged1copy.xlsx
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/ER_After_2016.csv
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/ER_Before_2016.csv
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/ER_data.csv
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/WR_After_2016.csv
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/WR_Before_2016.csv
+1740393343|Jimson|D|/spring2025/Data Team/Separate Data Sets Code/WR_data.csv
+1740393343|Jimson|D|/spring2025/Data Team/grab_dates.py
+1740393343|Jimson|D|/spring2025/Data Team/historical_forecast_ cape_2016plus.py
+1740393343|Jimson|D|/spring2025/Data Team/historical_forecast_vandenburg_2016plus.py
+1740393343|Jimson|D|/spring2025/Data Team/launch_meteo_date_alignment.ipynb
+1740393343|Jimson|D|/spring2025/Data Team/pull_historical_data_cape_canaveral.py
+1740393343|Jimson|D|/spring2025/Data Team/pull_historical_data_vandenburg.py
+1740393343|Jimson|D|/spring2025/Data Team/training_cape_canaveral.csv
+1740393343|Jimson|D|/spring2025/Henry H/Datasets/attempts_launch_combined_weather_vs_non.xlsx
+1740393343|Jimson|D|/spring2025/Henry H/Datasets/matched_dataset_plesetsk_cosmodrome.csv
+1740393343|Jimson|D|/spring2025/Henry H/Datasets/matched_historical_forecast_cape_canaveral20_12_2018.csv
+1740393343|Jimson|D|/spring2025/Henry H/Datasets/matched_historical_forecast_cape_canaveral_may2020.csv
+1740393343|Jimson|D|/spring2025/Henry H/Datasets/unmatched_dataset_plesetsk_cosmodrome.csv
+1740393343|Jimson|D|/spring2025/Henry H/Datasets/unmatched_historical_forecast_cape_canaveral20_12_2018.csv
+1740393343|Jimson|D|/spring2025/Henry H/Datasets/unmatched_historical_forecast_cape_canaveral_may2020.csv
+1740393343|Jimson|D|/spring2025/Henry H/match_dataset.py
+1740393343|Jimson|D|/spring2025/Henry H/merge_sets.py
+1740393343|Jimson|D|/spring2025/Henry H/test.py
+1740393343|Jimson|D|/spring2025/Henry H/testfile.py
+1740393343|Jimson|D|/spring2025/Henry H/update sheet.py
+1740393343|Jimson|D|/spring2025/Jimson H/autogluon_new_data.ipynb
+1740393343|Jimson|D|/spring2025/Jimson H/model_experiment.ipynb
+1740393343|Jimson|D|/spring2025/Jimson H/model_experiment_new_data.ipynb
+1740393343|Jimson|D|/spring2025/Jimson H/tensorflow_experiment.ipynb
+1740393343|Jimson|D|/spring2025/Jimson H/tensorflow_experiment_new_data.ipynb
+1740393343|Jimson|D|/spring2025/Jimson H/tensorflow_final_data_actually_fr.ipynb
+1740393343|Jimson|D|/spring2025/Karina M/1.24 Presentation
+1740393343|Jimson|D|/spring2025/Karina M/model_experiment.ipynb
+1740393343|Jimson|D|/spring2025/Kevin R/Tests #1
+1740393343|Jimson|D|/spring2025/Kevin R/model_experiment.ipynb
+1740393343|Jimson|D|/spring2025/Kit K/Projects.md
+1740393343|Jimson|D|/spring2025/Kit K/kit.txt
+1740393343|Jimson|D|/spring2025/Sean R/.ipynb_checkpoints/tensorflow_experiment_new_data-checkpoint.ipynb
+1740393343|Jimson|D|/spring2025/Sean R/catboost_info/catboost_training.json
+1740393343|Jimson|D|/spring2025/Sean R/catboost_info/learn/events.out.tfevents
+1740393343|Jimson|D|/spring2025/Sean R/catboost_info/learn_error.tsv
+1740393343|Jimson|D|/spring2025/Sean R/catboost_info/time_left.tsv
+1740393343|Jimson|D|/spring2025/Sean R/model_experiment.ipynb
+1740393343|Jimson|D|/spring2025/Sean R/tensorflow_experiment.ipynb
+1740393343|Jimson|D|/spring2025/Sean R/tensorflow_experiment_new_data.ipynb
+1740393343|Jimson|D|/spring2025/Sean R/tensorflow_final_data_actually_fr.ipynb
+1740393343|Jimson|D|/spring2025/Wyatt Houchin/Open-Meteo Weather Variables
+1740393343|Jimson|D|/spring2025/Wyatt Houchin/Open-Meteo python code
+1740393343|Jimson|D|/spring2025/Wyatt Houchin/data_open_meteo_4_base_and_widget_and_WC.py
+1740393343|Jimson|D|/spring2025/launch_corpus_modified.csv
+1740393343|Jimson|D|/spring2025/launch_percent_variable
+1740393343|Jimson|D|/spring2025/launch_weather_combined_actual.csv
+1740393343|Jimson|D|/spring2025/launch_weather_combined_actual_80%emptyRowDrop.csv
+1740393343|Jimson|D|/spring2025/launch_weather_combined_actual_90%emptyRowDrop.csv
+1740393343|Jimson|D|/spring2025/merged1.csv
+1740393343|Jimson|D|/spring2025/model_experiment.ipynb
+1740393343|Jimson|D|/spring2025/tensorflow_experiment.ipynb
+1740393343|Jimson|D|/spring2025/test_set1.csv
+1740393343|Jimson|D|/spring2025/training_set1.csv
+1740393343|Jimson|D|/test_set1.csv
+1740393343|Jimson|D|/testing_meteo_withLaunch.csv
+1740393343|Jimson|D|/training_meteo_withLaunch.csv
+1740393343|Jimson|D|/training_set1.csv
+1740434027|Jimson|M|/Jimson H/tensorflow.ipynb
+1740434027|Jimson|M|/Jimson H/util.py
+1740436501|Jake|A|/Datasets/open-meteo-28.44N80.69W2m.csv
+1740436808|Jake|A|/Datasets/open-meteo-34.76N120.53W92m.csv
+1740436952|Jake|A|/Datasets/Cape Canaveral Historical Forecasted
+1740436952|Jake|D|/Datasets/open-meteo-28.44N80.69W2m.csv
+1740436986|Jake|A|/Datasets/Vandenberg Historical Forecasted
+1740436986|Jake|D|/Datasets/open-meteo-34.76N120.53W92m.csv
+1740437341|Sean|A|/Sean R/Boosting_final_data.ipynb
+1740437788|Sean|A|/Sean R/combined_script.py
+1740437879|Kevin|A|/Kevin R/Heat_Index.ipynb
+1740437879|Kevin|A|/Kevin R/README.md
+1740442439|Jacob|A|/Datasets/jacob_test_set2.csv
+1740442439|Jacob|A|/Datasets/jacob_train_set2.csv
+1740442480|Jacob|M|/Jacob Z/dataset_integration.ipynb
+1740518765|Owen|A|/Data Team/1_1 Hourly Variables.docx
+1740531918|Jacob|M|/Datasets/jacob_test_set2.csv
+1740532024|Jacob|M|/Jacob Z/dataset_integration.ipynb
+1740539828|Jimson|M|/Jimson H/automl.ipynb
+1740539828|Jimson|M|/Jimson H/scikit.ipynb
+1740539828|Jimson|M|/Jimson H/tensorflow.ipynb
+1740559843|Jimson|D|/Datasets/Cape Canaveral Historical Forecasted
+1740559843|Jimson|D|/Datasets/Vandenberg Historical Forecasted
+1740559843|Jimson|M|/Jimson H/scikit.ipynb
+1740688869|Henry|M|/Data Team/pull_historical_data_cape_canaveral.py
+1740688869|Henry|M|/Data Team/pull_historical_data_vandenburg.py
+1740718035|Jimson|M|/Jimson H/automl.ipynb
+1740718035|Jimson|M|/Jimson H/scikit.ipynb
+1740718035|Jimson|M|/Jimson H/tensorflow.ipynb
+1740718219|Sean|M|/Sean R/Boosting_final_data.ipynb
+1740718219|Sean|A|/Sean R/catboost_info/catboost_training.json
+1740718219|Sean|A|/Sean R/catboost_info/learn/events.out.tfevents
+1740718219|Sean|A|/Sean R/catboost_info/learn_error.tsv
+1740718219|Sean|A|/Sean R/catboost_info/time_left.tsv
+1740718219|Sean|M|/Sean R/combined_script.py
+1740718219|Sean|M|/Sean R/tensorflow_final_data_actually_fr.ipynb
+1740718295|Sean|M|/Jimson H/automl.ipynb
+1740718808|Jimson|M|/Jimson H/scikit.ipynb
+1740719804|Jimson|M|/Jimson H/automl.ipynb
+1740719804|Jimson|M|/Jimson H/scikit.ipynb
+1740719804|Jimson|M|/Jimson H/tensorflow.ipynb
+1740761644|Jimson|M|/Jimson H/scikit.ipynb
+1740761644|Jimson|M|/Jimson H/tensorflow.ipynb
+1740773583|Sean|D|/Sean R/catboost_info/catboost_training.json
+1740773583|Sean|D|/Sean R/catboost_info/learn/events.out.tfevents
+1740773583|Sean|D|/Sean R/catboost_info/learn_error.tsv
+1740773583|Sean|D|/Sean R/catboost_info/time_left.tsv
+1740779887|Karina|A|/Karina M/tensorflow_experiment_new_data (SMOTE and ADASYN).ipynb
+1740917509|Jimson|A|/Jimson H/mljar.ipynb
+1740917509|Jimson|M|/Jimson H/tensorflow.ipynb
+1741038594|Karina|D|/Karina M/tensorflow_experiment_new_data (SMOTE and ADASYN).ipynb
+1741038637|Karina|A|/Karina M/tensorflow_experiment_new_data (SMOTE and ADASYN).ipynb
+1741039607|Lillian|A|/Data Team/Lillian U
+1741040025|Lillian|D|/Data Team/Lillian U
+1741040507|Lillian|A|/Lillian U/readme.md
+1741040552|Lillian|A|/Lillian U/CorrelationMatrix-PCA.ipynb
+1741041778|Jacob|A|/Datasets/attempts_launch_combined.csv
+1741043037|Kevin|A|/Kevin R/HI_and_WC.ipynb
+1741043037|Kevin|A|/Kevin R/scikit.ipynb
+1741043037|Kevin|A|/Kevin R/treshold_work.ipynb
+1741056325|Jacob|A|/Datasets/meteo_forecast_cape.csv
+1741056325|Jacob|A|/Datasets/meteo_forecast_vanden.csv
+1741074790|Jimson|A|/Jimson H/autogluon.ipynb
+1741074790|Jimson|M|/Jimson H/mljar.ipynb
+1741074790|Jimson|M|/Jimson H/scikit.ipynb
+1741104145|Jimson|A|/Datasets/jimson_test_set1.csv
+1741104145|Jimson|A|/Datasets/jimson_train_set1.csv
+1741209338|Henry|A|/Henry H/match_leadtime_dataset.py
+1741219297|Jacob H|A|/Wyatt Houchin/test.txt
+1741225879|Owen|A|/Jacob Z/Launch Python Script
+1741282461|Owen|M|/Jacob Z/Launch Python Script
+1741320182|Jacob|A|/Jacob Z/test.ipynb
+1741320713|Sean|M|/Sean R/combined_script.py
+1741321795|Owen|M|/Jacob Z/Launch Python Script
+1741324476|Jacob|A|/Jacob Z/MainDataFile.ipynb
+1741332060|Jimson|D|/Jimson H/automl.ipynb
+1741332060|Jimson|A|/Jimson H/dataset_integration.ipynb
+1741332060|Jimson|M|/Jimson H/scikit.ipynb
+1741332076|Jimson|A|/Jimson H/upper_air.ipynb
+1741332076|Jimson|A|/Jimson H/upper_air.py
+1741383336|Jimson|M|/Jimson H/scikit.ipynb
+1741383336|Jimson|M|/Jimson H/tensorflow.ipynb
+1741383336|Jimson|M|/Jimson H/upper_air.ipynb
+1741639151|Jimson|M|/Jimson H/autogluon.ipynb
+1741639151|Jimson|A|/Jimson H/combine_all_datasets.ipynb
+1741639151|Jimson|D|/Jimson H/upper_air.ipynb
+1741639151|Jimson|D|/Jimson H/upper_air.py
+1741641455|Jimson|M|/Jimson H/combine_all_datasets.ipynb
+1741641495|Jimson|M|/Jimson H/combine_all_datasets.ipynb
+1741705979|Jimson|M|/Jimson H/combine_all_datasets.ipynb
+1741750846|Henry|A|/Henry H/previous_day1_lead_times.csv
+1741751221|Henry|A|/Henry H/previous_day0_lead_times.csv
+1741751364|Henry|A|/Henry H/previous_day2_to_7_lead_times.csv
+1741979697|Jimson|M|/Jimson H/scikit.ipynb
+1742019351|Sean|M|/Sean R/combined_script.py
+1742022299|Sean|M|/Sean R/combined_script.py
+1742066960|Jimson|M|/Jimson H/autogluon.ipynb
+1742066960|Jimson|M|/Jimson H/combine_all_datasets.ipynb
+1742066960|Jimson|M|/Jimson H/mljar.ipynb
+1742066960|Jimson|M|/Jimson H/tensorflow.ipynb
+1742069237|Jimson|M|/Jimson H/combine_all_datasets.ipynb
+1742069237|Jimson|M|/Jimson H/tensorflow.ipynb
+1742090483|Jimson|M|/Jimson H/combine_all_datasets.ipynb
+1742114227|Jimson|M|/Jimson H/mljar.ipynb
+1742114227|Jimson|M|/Jimson H/scikit.ipynb
+1742114227|Jimson|M|/Jimson H/tensorflow.ipynb
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/Templates/Basic_Template.py
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/assets/China_Flag.jpg
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/assets/Russia_Flag.jpg
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/assets/USA_Flag.jpg
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/data/ER_After_2016.csv
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/main.py
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/pages/API_Open_meteo_weather_data.py
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/pages/China_Launch_Sites.py
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/pages/Launch_site_Map_with_Colored_Locations.py
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/pages/Location_Picker.py
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/pages/Model_test_idk.py
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/pages/Russia_Launch_Sites.py
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/pages/Tests.py
+1742321808|Jacob H|A|/UI Team/Wyatt's UI design/pages/USA_Launch_Sites.py
+1742321808|Jacob H|A|/Wyatt H/Open-Meteo Weather Variables.py
+1742321808|Jacob H|A|/Wyatt H/Open-Meteo python code.py
+1742321808|Jacob H|A|/Wyatt H/data_open_meteo_4_base_and_widget_and_WC.py
+1742321808|Jacob H|A|/Wyatt H/test.txt
+1742321808|Jacob H|D|/Wyatt Houchin/Open-Meteo Weather Variables.py
+1742321808|Jacob H|D|/Wyatt Houchin/Open-Meteo python code.py
+1742321808|Jacob H|D|/Wyatt Houchin/data_open_meteo_4_base_and_widget_and_WC.py
+1742321808|Jacob H|D|/Wyatt Houchin/test.txt
+1742321945|Jacob H|A|/UI Team/UI Design/Templates/Basic_Template.py
+1742321945|Jacob H|A|/UI Team/UI Design/assets/China_Flag.jpg
+1742321945|Jacob H|A|/UI Team/UI Design/assets/Russia_Flag.jpg
+1742321945|Jacob H|A|/UI Team/UI Design/assets/USA_Flag.jpg
+1742321945|Jacob H|A|/UI Team/UI Design/data/ER_After_2016.csv
+1742321945|Jacob H|A|/UI Team/UI Design/main.py
+1742321945|Jacob H|A|/UI Team/UI Design/pages/API_Open_meteo_weather_data.py
+1742321945|Jacob H|A|/UI Team/UI Design/pages/China_Launch_Sites.py
+1742321945|Jacob H|A|/UI Team/UI Design/pages/Launch_site_Map_with_Colored_Locations.py
+1742321945|Jacob H|A|/UI Team/UI Design/pages/Location_Picker.py
+1742321945|Jacob H|A|/UI Team/UI Design/pages/Model_test_idk.py
+1742321945|Jacob H|A|/UI Team/UI Design/pages/Russia_Launch_Sites.py
+1742321945|Jacob H|A|/UI Team/UI Design/pages/Tests.py
+1742321945|Jacob H|A|/UI Team/UI Design/pages/USA_Launch_Sites.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/Templates/Basic_Template.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/assets/China_Flag.jpg
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/assets/Russia_Flag.jpg
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/assets/USA_Flag.jpg
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/data/ER_After_2016.csv
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/main.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/pages/API_Open_meteo_weather_data.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/pages/China_Launch_Sites.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/pages/Launch_site_Map_with_Colored_Locations.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/pages/Location_Picker.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/pages/Model_test_idk.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/pages/Russia_Launch_Sites.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/pages/Tests.py
+1742321945|Jacob H|D|/UI Team/Wyatt's UI design/pages/USA_Launch_Sites.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/Templates/Basic_Template.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/assets/China_Flag.jpg
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/assets/Russia_Flag.jpg
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/assets/USA_Flag.jpg
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/data/ER_After_2016.csv
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/main.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/pages/API_Open_meteo_weather_data.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/pages/China_Launch_Sites.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/pages/Launch_site_Map_with_Colored_Locations.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/pages/Location_Picker.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/pages/Model_Test.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/pages/Russia_Launch_Sites.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/pages/Tests.py
+1742539022|Jacob H|A|/UI Team/Work_UI/Wyatts_Current_Running_UI/pages/USA_Launch_Sites.py
+1742589762|Owen|A|/Data Team/Test set
+1742590229|Lillian|A|/Lillian U/Adversarial Launch Sites (1).pdf
+1742590805|Owen|A|/UI Team/Updated Adversarial Launch Sites
+1742590887|Henry|A|/Datasets/merged_ecwmf-AIFS 0.25_cape1.csv
+1742590887|Henry|A|/Datasets/merged_ecwmf-AIFS 0.25_vand1.csv
+1742590887|Henry|M|/Henry H/match_leadtime_dataset.py
+1742590887|Henry|M|/Henry H/merge_sets.py
+1742591111|Owen|M|/UI Team/Updated Adversarial Launch Sites
+1742853696|Jimson|A|/Datasets/jimson_test_set2.csv
+1742853696|Jimson|A|/Datasets/jimson_test_set3.csv
+1742853696|Jimson|A|/Datasets/jimson_train_set2.csv
+1742853696|Jimson|A|/Datasets/jimson_train_set3.csv
+1742853696|Jimson|A|/Jimson H/UI_with_model/Templates/Basic_Template.py
+1742853696|Jimson|A|/Jimson H/UI_with_model/assets/China_Flag.jpg
+1742853696|Jimson|A|/Jimson H/UI_with_model/assets/Russia_Flag.jpg
+1742853696|Jimson|A|/Jimson H/UI_with_model/assets/USA_Flag.jpg
+1742853696|Jimson|A|/Jimson H/UI_with_model/data/ER_After_2016.csv
+1742853696|Jimson|A|/Jimson H/UI_with_model/main.py
+1742853696|Jimson|A|/Jimson H/UI_with_model/models/dnn_data3_iter1.keras
+1742853696|Jimson|A|/Jimson H/UI_with_model/pages/API_Open_meteo_weather_data.py
+1742853696|Jimson|A|/Jimson H/UI_with_model/pages/China_Launch_Sites.py
+1742853696|Jimson|A|/Jimson H/UI_with_model/pages/Launch_site_Map_with_Colored_Locations.py
+1742853696|Jimson|A|/Jimson H/UI_with_model/pages/Location_Picker.py
+1742853696|Jimson|A|/Jimson H/UI_with_model/pages/Model_Test.py
+1742853696|Jimson|A|/Jimson H/UI_with_model/pages/Russia_Launch_Sites.py
+1742853696|Jimson|A|/Jimson H/UI_with_model/pages/Tests.py
+1742853696|Jimson|A|/Jimson H/UI_with_model/pages/USA_Launch_Sites.py
+1742853696|Jimson|M|/Jimson H/autogluon.ipynb
+1742853696|Jimson|M|/Jimson H/scikit.ipynb
+1742853696|Jimson|M|/Jimson H/tensorflow.ipynb
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/Read_Me.txt
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/Templates/Basic_Template.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/assets/China_Flag.jpg
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/assets/Russia_Flag.jpg
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/assets/USA_Flag.jpg
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/data/ER_After_2016.csv
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/main.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/API_Open_meteo_weather_data.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/China_Launch_Sites.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/Iran_Launch_Sites.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/Jacobs_Page.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/Launch_site_Map_with_Colored_Locations.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/Location_Picker.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/Model_Test.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/Russia_Launch_Sites.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/Tests.py
+1742854105|Jacob H|A|/UI Team/Work_UI/Current_Running_UI_3_24_2025/pages/USA_Launch_Sites.py
+1742855685|Jimson|A|/Jimson H/UI_with_model/models/test.keras
+1742855685|Jimson|M|/Jimson H/UI_with_model/pages/Model_Test.py
+1742917512|Jimson|A|/Jimson H/UA_Scrapper.py
+1743017184|Owen|M|/UI Team/Updated Adversarial Launch Sites
+1743017454|Owen|M|/UI Team/Updated Adversarial Launch Sites
+1743031928|Owen|M|/UI Team/Updated Adversarial Launch Sites
+1743108991|Jimson|M|/Jimson H/UA_Scrapper.py
+1743109983|Sean|M|/Sean R/Boosting_final_data.ipynb
+1743111263|Jimson|A|/Jimson H/forecast_requester.py
+1743111836|Jimson|M|/Jimson H/forecast_requester.py
+1743114715|Jimson|D|/Jimson H/UA_Scrapper.py
+1743114715|Jimson|A|/Jimson H/data_processor.py
+1743114715|Jimson|A|/Jimson H/ua_scrapper.py
+1743116063|Jimson|M|/Jimson H/data_processor.py
+1743116063|Jimson|M|/Jimson H/ua_scrapper.py
+1743132940|Sean|M|/Sean R/Boosting_final_data.ipynb
+1743132940|Sean|A|/Sean R/lgbm_best_model_no_smote.pkl
+1743143136|Henry|A|/Datasets/cape_6hour_test.csv
+1743181030|Jacob|A|/UI Team/UI Design/UI_test.py
+1743181030|Jacob|A|/UI Team/UI Design/requirements.txt
+1743182270|Sean|M|/Sean R/Boosting_final_data.ipynb
+1743182270|Sean|A|/Sean R/XGBoost_Smote.pkl
+1743182270|Sean|M|/Sean R/lgbm_best_model_no_smote.pkl
+1743182576|Jacob|A|/UI Team/UI Design/README_UI.md
+1743195069|Jimson|M|/Jimson H/UI_with_model/pages/Model_Test.py
+1743195069|Jimson|A|/Jimson H/UI_with_model/utils/__init__.py
+1743195069|Jimson|A|/Jimson H/UI_with_model/utils/data_processor.py
+1743195069|Jimson|A|/Jimson H/UI_with_model/utils/forecast_requester.py
+1743195069|Jimson|A|/Jimson H/UI_with_model/utils/ua_scrapper.py
+1743195069|Jimson|D|/Jimson H/data_processor.py
+1743195069|Jimson|D|/Jimson H/forecast_requester.py
+1743195069|Jimson|D|/Jimson H/ua_scrapper.py
+1743454630|Jimson|A|/Jimson H/UI_with_model/models/lgbm_best_model_no_smote.pkl
+1743454630|Jimson|A|/Jimson H/UI_with_model/preprocessor.pkl
+1743454630|Jimson|M|/Jimson H/combine_all_datasets.ipynb
+1743454630|Jimson|M|/Jimson H/tensorflow.ipynb
+1743455417|Henry|A|/Datasets/vand_6hour_test.csv
+1743455417|Henry|A|/Henry H/merged_Icon_cape_hfcl.csv
+1743455695|Henry|M|/Datasets/cape_6hour_test.csv
+1743455695|Henry|M|/Datasets/vand_6hour_test.csv
+1743708624|Sean|M|/Sean R/Boosting_final_data.ipynb
+1743708624|Sean|A|/Sean R/lgbm_best_model_smote.pkl
+1743709027|Sean|A|/Sean R/environment.yml
+1743721697|Sean|M|/Sean R/Boosting_final_data.ipynb
+1743730483|Owen|A|/UI Team/UI Design/Updated Model
+1743730997|Owen|A|/UI Team/UI Design/pages/Updated Model
+1743731035|Owen|D|/UI Team/UI Design/Updated Model
+1743790734|Sean|M|/Sean R/Boosting_final_data.ipynb
+1743790734|Sean|A|/Sean R/XGBoost_Smote_GridSearch.pkl
+1743790734|Sean|A|/Sean R/lgbm_smote_gridsearch.pkl
+1743791089|Jimson|M|/.gitignore
+1743791089|Jimson|M|/Jimson H/UI_with_model/main.py
+1743791089|Jimson|A|/Jimson H/UI_with_model/models/lgbm_best_model_smote.pkl
+1743791089|Jimson|D|/Jimson H/UI_with_model/models/test.keras
+1743791089|Jimson|A|/Jimson H/UI_with_model/models/xgboost_smote.pkl
+1743791089|Jimson|D|/Jimson H/UI_with_model/pages/API_Open_meteo_weather_data.py
+1743791089|Jimson|D|/Jimson H/UI_with_model/pages/China_Launch_Sites.py
+1743791089|Jimson|A|/Jimson H/UI_with_model/pages/Launch_Sites.py
+1743791089|Jimson|D|/Jimson H/UI_with_model/pages/Launch_site_Map_with_Colored_Locations.py
+1743791089|Jimson|D|/Jimson H/UI_with_model/pages/Location_Picker.py
+1743791089|Jimson|M|/Jimson H/UI_with_model/pages/Model_Test.py
+1743791089|Jimson|D|/Jimson H/UI_with_model/pages/Russia_Launch_Sites.py
+1743791089|Jimson|D|/Jimson H/UI_with_model/pages/Tests.py
+1743791089|Jimson|D|/Jimson H/UI_with_model/pages/USA_Launch_Sites.py
+1744057637|Jacob H|A|/UI Team/UI Design/.cache.sqlite
+1744057637|Jacob H|A|/UI Team/Work_UI/Newest vis/.cache.sqlite
+1744057637|Jacob H|A|/UI Team/Work_UI/Newest vis/data/ER_After_2016.csv
+1744057637|Jacob H|A|/UI Team/Work_UI/Newest vis/data/launch_platforms.csv
+1744057637|Jacob H|A|/UI Team/Work_UI/Newest vis/data/pre_existing_weather_data.csv
+1744057637|Jacob H|A|/UI Team/Work_UI/Newest vis/main.py
+1744057637|Jacob H|A|/UI Team/Work_UI/Newest vis/pages/Weather Launch Prediction.py
+1744057637|Jacob H|A|/UI Team/Work_UI/Newest vis/your_pretrained_model.pkl
+1744058851|Jacob H|A|/UI newest vis/.cache.sqlite
+1744058851|Jacob H|A|/UI newest vis/data/ER_After_2016.csv
+1744058851|Jacob H|A|/UI newest vis/data/launch_platforms.csv
+1744058851|Jacob H|A|/UI newest vis/data/pre_existing_weather_data.csv
+1744058851|Jacob H|A|/UI newest vis/main.py
+1744058851|Jacob H|A|/UI newest vis/pages/Weather Launch Prediction.py
+1744058851|Jacob H|A|/UI newest vis/your_pretrained_model.pkl
+1744059525|Sean|M|/Sean R/Boosting_final_data.ipynb
+1744059766|Jimson|A|/Finalized UI/main.py
+1744059766|Jimson|A|/Finalized UI/models/dnn_data3_iter1.keras
+1744059766|Jimson|A|/Finalized UI/models/lgbm_best_model_no_smote.pkl
+1744059766|Jimson|A|/Finalized UI/models/lgbm_best_model_smote.pkl
+1744059766|Jimson|A|/Finalized UI/models/lgbm_smote_gridsearch.pkl
+1744059766|Jimson|A|/Finalized UI/models/xgboost_smote.pkl
+1744059766|Jimson|A|/Finalized UI/models/xgboost_smote_gridsearch.pkl
+1744059766|Jimson|A|/Finalized UI/pages/Model_Test.py
+1744059766|Jimson|A|/Finalized UI/pages/Weather Launch Prediction.py
+1744059766|Jimson|A|/Finalized UI/utils/__init__.py
+1744059766|Jimson|A|/Finalized UI/utils/data_processor.py
+1744059766|Jimson|A|/Finalized UI/utils/forecast_requester.py
+1744059766|Jimson|A|/Finalized UI/utils/ua_scrapper.py
+1744059766|Jimson|A|/Finalized UI/your_pretrained_model.pkl
+1744059766|Jimson|A|/Jimson H/UI_with_model/models/lgbm_smote_gridsearch.pkl
+1744059766|Jimson|A|/Jimson H/UI_with_model/models/xgboost_smote_gridsearch.pkl
+1744059766|Jimson|D|/UI newest vis/.cache.sqlite
+1744059766|Jimson|D|/UI newest vis/data/ER_After_2016.csv
+1744059766|Jimson|D|/UI newest vis/data/launch_platforms.csv
+1744059766|Jimson|D|/UI newest vis/data/pre_existing_weather_data.csv
+1744059766|Jimson|D|/UI newest vis/main.py
+1744059766|Jimson|D|/UI newest vis/pages/Weather Launch Prediction.py
+1744059766|Jimson|D|/UI newest vis/your_pretrained_model.pkl
+1744062113|Henry|A|/Finalized UI/Delta2.jpg
+1744062274|Henry|M|/Finalized UI/main.py
+1744062594|Owen|M|/UI Team/Updated Adversarial Launch Sites
+1744063011|Owen|M|/UI Team/Updated Adversarial Launch Sites
+1744063241|Owen|M|/UI Team/Updated Adversarial Launch Sites
+1744064490|Henry|A|/Datasets/gsm_test_cape.csv
+1744064490|Henry|A|/Datasets/gsm_test_vand.csv
+1744067596|Jacob|M|/UI Team/UI Design/UI_test.py
+1744067596|Jacob|A|/UI Team/UI Design/launch_sites.csv
+1744067596|Jacob|A|/UI Team/UI Design/launch_sites.py
+1744076657|Owen|M|/UI Team/Updated Adversarial Launch Sites
+1744117946|GrantParker4747|A|/UI Team/adversary_sites_with_closest_stations.csv
+1744151518|Jacob|A|/Finalized UI/data/adversary_sites_with_closest_stations.csv
+1744151518|Jacob|M|/Finalized UI/pages/Weather Launch Prediction.py
+1744151518|Jacob|M|/UI Team/UI Design/UI_test.py
+1744151518|Jacob|D|/UI Team/adversary_sites_with_closest_stations.csv
+1744265285|Jimson|A|/Datasets/jimson_test_set4.csv
+1744265285|Jimson|A|/Datasets/jimson_train_set4.csv
+1744265285|Jimson|M|/Finalized UI/utils/data_processor.py
+1744265285|Jimson|A|/Finalized UI/utils/preprocessor.pkl
+1744265285|Jimson|M|/Jimson H/combine_all_datasets.ipynb
+1744265285|Jimson|A|/Jimson H/utils/data_processor.py
+1744265285|Jimson|A|/Jimson H/utils/forecast_requester.py
+1744265285|Jimson|A|/Jimson H/utils/preprocessor.pkl
+1744265285|Jimson|A|/Jimson H/utils/ua_scrapper.py
+1744265310|Jimson|A|/Jimson H/analyze.py
+1744265310|Jimson|A|/Jimson H/analyze_noise.py
+1744265310|Jimson|A|/Jimson H/analyze_noise_simulated.py
+1744294992|Henry|A|/Datasets/23_Present_capeGSM.csv
+1744294992|Henry|A|/Datasets/23_Present_vandGSM.csv
+1744356080|Jimson|M|/Jimson H/analyze.py
+1744356080|Jimson|M|/Jimson H/analyze_noise.py
+1744356080|Jimson|M|/Jimson H/analyze_noise_simulated.py
+1744356080|Jimson|A|/Jimson H/analyze_ua_lead.py
+1744356080|Jimson|M|/Jimson H/combine_all_datasets.ipynb
+1744356080|Jimson|M|/Jimson H/utils/data_processor.py
+1744356120|Jimson|A|/Datasets/jimson_test_6hr.csv
+1744356120|Jimson|D|/Datasets/jimson_test_set1.csv
+1744356120|Jimson|D|/Datasets/jimson_test_set2.csv
+1744356120|Jimson|D|/Datasets/jimson_test_set4.csv
+1744356120|Jimson|D|/Datasets/jimson_train_set1.csv
+1744356120|Jimson|D|/Datasets/jimson_train_set2.csv
+1744356120|Jimson|D|/Datasets/jimson_train_set4.csv
+1744356120|Jimson|D|/Finalized UI/models/lgbm_best_model_no_smote.pkl
+1744356120|Jimson|D|/Finalized UI/models/lgbm_best_model_smote.pkl
+1744356120|Jimson|D|/Finalized UI/models/xgboost_smote.pkl
+1744356120|Jimson|D|/Jimson H/UI_with_model/models/lgbm_best_model_no_smote.pkl
+1744356120|Jimson|D|/Jimson H/UI_with_model/models/lgbm_best_model_smote.pkl
+1744356120|Jimson|D|/Jimson H/UI_with_model/models/xgboost_smote.pkl
+1744363250|Jimson|M|/Jimson H/analyze.py
+1744363250|Jimson|A|/Jimson H/hypers_from_model.py
+1744363250|Jimson|A|/Jimson H/train.py
+1744363250|Jimson|A|/Jimson H/utils/__init__.py
+1744363250|Jimson|A|/environment.yml
+1744388048|Jacob H|A|/Finalized UI/.cache.sqlite
+1744388048|Jacob H|M|/Finalized UI/main.py
+1744388048|Jacob H|M|/Finalized UI/pages/Weather Launch Prediction.py
+1744398910|Jacob H|M|/Finalized UI/.cache.sqlite
+1744399014|Jacob|A|/Finalized UI/README_UI.md
+1744399014|Jacob|A|/Finalized UI/requirements.txt
+1744399014|Jacob|D|/UI Team/UI Design/README_UI.md
+1744399014|Jacob|D|/UI Team/UI Design/requirements.txt
+1744401268|Jimson|M|/.gitignore
+1744401268|Jimson|A|/Jimson H/UI_with_model/models/dnn_autokeras_1.h5
+1744401268|Jimson|A|/Jimson H/best_dnn_model.h5
+1744401268|Jimson|M|/Jimson H/train.py
+1744401268|Jimson|A|/Jimson H/xgb_best.pkl
+1744401477|Jimson|A|/Finalized UI/models/dnn_autokeras_1.h5
+1744423898|Jimson|A|/Finalized UI/pages/Config.py
+1744423898|Jimson|A|/Finalized UI/pages/Prediction.py
+1744423898|Jimson|M|/Jimson H/best_dnn_model.h5
+1744423898|Jimson|M|/Jimson H/train.py
+1744424189|Jimson|A|/Jimson H/requirements.txt
+1744502062|Jimson|M|/Finalized UI/pages/Model_Test.py
+1744502062|Jimson|M|/Finalized UI/pages/Prediction.py
+1744502062|Jimson|M|/Finalized UI/pages/Weather Launch Prediction.py
+1744502062|Jimson|M|/Jimson H/train.py
+1744502062|Jimson|M|/Jimson H/utils/data_processor.py
+1744502062|Jimson|M|/Jimson H/utils/ua_scrapper.py
+1744663874|Henry|M|/Datasets/23_Present_capeGSM.csv
+1744663874|Henry|M|/Datasets/23_Present_vandGSM.csv
+1744664378|Jimson|A|/Finalized UI/data/adversary_sites.csv
+1744664378|Jimson|D|/Finalized UI/data/adversary_sites_with_closest_stations.csv
+1744664378|Jimson|A|/Finalized UI/data/friendly_sites.csv
+1744664378|Jimson|M|/Finalized UI/pages/Prediction.py
+1744664378|Jimson|M|/Finalized UI/utils/data_processor.py
+1744664378|Jimson|M|/Finalized UI/utils/ua_scrapper.py
+1744664378|Jimson|D|/Jimson H/UI_with_model/Templates/Basic_Template.py
+1744664378|Jimson|D|/Jimson H/UI_with_model/assets/China_Flag.jpg
+1744664378|Jimson|D|/Jimson H/UI_with_model/assets/Russia_Flag.jpg
+1744664378|Jimson|D|/Jimson H/UI_with_model/assets/USA_Flag.jpg
+1744664378|Jimson|D|/Jimson H/UI_with_model/data/ER_After_2016.csv
+1744664378|Jimson|D|/Jimson H/UI_with_model/main.py
+1744664378|Jimson|D|/Jimson H/UI_with_model/models/dnn_autokeras_1.h5
+1744664378|Jimson|D|/Jimson H/UI_with_model/models/dnn_data3_iter1.keras
+1744664378|Jimson|D|/Jimson H/UI_with_model/models/lgbm_smote_gridsearch.pkl
+1744664378|Jimson|D|/Jimson H/UI_with_model/models/xgboost_smote_gridsearch.pkl
+1744664378|Jimson|D|/Jimson H/UI_with_model/pages/Launch_Sites.py
+1744664378|Jimson|D|/Jimson H/UI_with_model/pages/Model_Test.py
+1744664378|Jimson|D|/Jimson H/UI_with_model/preprocessor.pkl
+1744664378|Jimson|D|/Jimson H/UI_with_model/utils/__init__.py
+1744664378|Jimson|D|/Jimson H/UI_with_model/utils/data_processor.py
+1744664378|Jimson|D|/Jimson H/UI_with_model/utils/forecast_requester.py
+1744664378|Jimson|D|/Jimson H/UI_with_model/utils/ua_scrapper.py
+1744664378|Jimson|M|/Jimson H/utils/data_processor.py
+1744666684|Jacob|M|/Finalized UI/requirements.txt
+1744746900|GrantParker4747|M|/Finalized UI/data/adversary_sites.csv
+1744852178|Jimson|M|/Finalized UI/utils/ua_scrapper.py
+1744852178|Jimson|M|/Jimson H/utils/data_processor.py
+1744852178|Jimson|M|/Jimson H/utils/ua_scrapper.py
+1744854544|Jimson|M|/Finalized UI/pages/Prediction.py
+1744854544|Jimson|M|/Finalized UI/utils/data_processor.py
+1744854544|Jimson|M|/Finalized UI/utils/preprocessor.pkl
+1744854544|Jimson|A|/Finalized UI/utils/transformer.py
+1744854544|Jimson|A|/Jimson H/utils/transformer.py
+1744855241|Sean|A|/Finalized UI/pages/Model_Info.py
+1744942727|Jimson|M|/Finalized UI/data/adversary_sites.csv
+1744942727|Jimson|M|/Finalized UI/pages/Prediction.py
+1744942777|Jimson|A|/Jimson H/XGBoost_Smote_GridSearch.pkl
+1744942777|Jimson|M|/Jimson H/analyze.py
+1744942777|Jimson|M|/Jimson H/best_dnn_model.h5
+1744942777|Jimson|A|/Jimson H/dnn_autokeras_1.h5
+1744942777|Jimson|A|/Jimson H/dnn_data3_iter1.keras
+1744942777|Jimson|M|/Jimson H/tensorflow.ipynb
+1744942777|Jimson|M|/Jimson H/xgb_best.pkl
+1744945520|Sean|M|/Finalized UI/pages/Model_Info.py
+1745001182|Jimson|M|/Finalized UI/pages/Prediction.py
+1745001376|Sean|M|/Finalized UI/pages/Model_Info.py
+1745001376|Sean|M|/Finalized UI/pages/Prediction.py
+1745001723|Jimson|M|/Finalized UI/data/adversary_sites.csv
+1745001723|Jimson|M|/Finalized UI/main.py
+1745001723|Jimson|M|/Finalized UI/pages/Config.py
+1745001723|Jimson|D|/Finalized UI/pages/Model_Test.py
+1745001723|Jimson|A|/Finalized UI/pages/Upcoming_Launches.py
+1745001723|Jimson|M|/Finalized UI/pages/Weather Launch Prediction.py
+1745001723|Jimson|A|/Finalized UI/utils/launch_scraper.py
+1745001723|Jimson|A|/Jimson H/launch_scraper.py
+1745008188|Jimson|M|/Finalized UI/pages/Prediction.py
+1745268043|Jimson|D|/Archived/fall2024/Attempts_Both_Ranges
+1745268043|Jimson|D|/Archived/fall2024/Mission Details
+1745268043|Jimson|D|/Archived/fall2024/NeuralNetworks.ipynb
+1745268043|Jimson|D|/Archived/fall2024/attempts_launch_combined.xlsx
+1745268043|Jimson|D|/Archived/fall2024/feature_selection.py
+1745268043|Jimson|D|/Archived/fall2024/launchPrediction.py
+1745268043|Jimson|D|/Archived/launch_corpus_modified.csv
+1745268043|Jimson|D|/Archived/merged1.csv
+1745268043|Jimson|D|/Archived/model_experiment_new_data.ipynb
+1745268043|Jimson|D|/Archived/tensorflow_experiment_new_data.ipynb
+1745268043|Jimson|D|/Data Team/1_1 Hourly Variables.docx
+1745268043|Jimson|D|/Data Team/ER_data.csv
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/Read Me.txt
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/Split_Data.py
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/Code_for_Spliting_Data/merged1copy.xlsx
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Read Me.txt
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/Splite_Data_by_2016.py
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/Code_for_Splititing_Data_and_by_2016/merged1copy.xlsx
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/ER_After_2016.csv
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/ER_Before_2016.csv
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/ER_data.csv
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/WR_After_2016.csv
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/WR_Before_2016.csv
+1745268043|Jimson|D|/Data Team/Separate Data Sets Code/WR_data.csv
+1745268043|Jimson|D|/Data Team/Test set
+1745268043|Jimson|D|/Data Team/grab_dates.py
+1745268043|Jimson|D|/Data Team/historical_forecast_ cape_2016plus.py
+1745268043|Jimson|D|/Data Team/historical_forecast_vandenburg_2016plus.py
+1745268043|Jimson|D|/Data Team/launch_meteo_date_alignment.ipynb
+1745268043|Jimson|D|/Data Team/launch_percent_variable.py
+1745268043|Jimson|D|/Data Team/pull_historical_data_cape_canaveral.py
+1745268043|Jimson|D|/Data Team/pull_historical_data_vandenburg.py
+1745268043|Jimson|D|/Data Team/training_cape_canaveral.csv

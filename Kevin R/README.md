@@ -1,2 +1,0 @@
-# spoc2025
-TDM SpOC 2025
